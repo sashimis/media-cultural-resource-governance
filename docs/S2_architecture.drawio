@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net" agent="app" version="24.0.0">
+  <diagram id="s2-arch" name="S2区域文化资源供给分析系统架构">
+    <mxGraphModel dx="1200" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="bg" value="S2：区域文化资源供给分析系统 V1.0 — 多约束配对、情景测算与投放复测架构" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontSize=16;fontStyle=1;fillColor=#f4f7fb;strokeColor=#1d4e89;strokeWidth=2;spacingTop=10;fontColor=#102a43;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1080" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="n1" value="上游受控候选目录导入&#xa;支持S1脱敏交换包与第三方清单&#xa;自动标记撤回/失效版本" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#1d4e89;fontSize=12;fontStyle=1;fontColor=#102a43;" vertex="1" parent="1">
+          <mxGeometry x="50" y="95" width="240" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2" value="区域公共文化场馆与需求登记&#xa;人群 / 主题 / 跨日时段 / 时长&#xa;终端能力 + 无障碍字幕硬约束" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#1d4e89;fontSize=12;fontStyle=1;fontColor=#102a43;" vertex="1" parent="1">
+          <mxGeometry x="50" y="260" width="240" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="n3" value="可解释硬约束逐项筛除引擎&#xa;1.撤回拦截 2.用途授权 3.跨日有效期&#xa;4.无障碍字幕 5.终端编码 6.时长窗口&#xa;全不合返回零匹配与缺口归因（不强推）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1d4e89;strokeWidth=1.8;fontSize=12;fontColor=#172638;" vertex="1" parent="1">
+          <mxGeometry x="370" y="130" width="310" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="n4" value="反事实改进情景测算器（What-If）&#xa;情景A：补配无障碍中文字幕&#xa;情景B：升级场馆终端/H.264兼容流&#xa;显式标注测算值，不混同实际投放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8ec;strokeColor=#b57322;strokeWidth=1.5;fontSize=12;fontColor=#4f310d;" vertex="1" parent="1">
+          <mxGeometry x="370" y="330" width="310" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="n5" value="四态服务投放漏斗追踪&#xa;推荐 → 场馆接收 → 现场投放 → 完成&#xa;批次去重 · 人数/人次/点位分离核算&#xa;零启动与缺测严格标注 NA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ee;strokeColor=#1b6e4b;strokeWidth=1.5;fontSize=12;fontColor=#123d2b;" vertex="1" parent="1">
+          <mxGeometry x="760" y="120" width="310" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="n6" value="问题反馈与复测闭环台账&#xa;按问题编号去重 · 改后未复测不计已解决&#xa;导出缺口对账 CSV 与诊断 JSON 报表" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4ee;strokeColor=#1b6e4b;strokeWidth=1.5;fontSize=12;fontColor=#123d2b;" vertex="1" parent="1">
+          <mxGeometry x="760" y="330" width="310" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="合规供给池" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.3;strokeColor=#1d4e89;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n1" target="n3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="需求与约束" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7;strokeColor=#1d4e89;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n2" target="n3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="零匹配缺口输入" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#b57322;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n3" target="n4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="合规推荐投放" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#1b6e4b;strokeWidth=1.6;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n3" target="n5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="现场反馈复测" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1b6e4b;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="n5" target="n6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

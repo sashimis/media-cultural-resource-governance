@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>高校文化资源分析系统 V1.0 · 影像作品媒体库 V2.4</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/palette.css?v=2.4.0">
+  <link rel="stylesheet" href="/static/site.css?v=2.4.0">
+</head>
+<body>
+  <header>
+    <div class="shell">
+      {% include 'brand.html' %}
+      <nav id="nav" aria-label="主要功能"></nav>
+      <div id="identity"></div>
+    </div>
+  </header>
+  <div class="shell">
+    <div class="demo" id="mode">正在连接媒体库服务…</div>
+    <div id="alert" role="alert" tabindex="-1"></div>
+    <main id="main" tabindex="-1"></main>
+    <footer>高校文化资源分析系统 V1.0（媒体库 V2.4） · 本院原创与教学参考分账管理 · 支持片头片尾智能治理与受控对外供给</footer>
+  </div>
+  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <noscript>请启用 JavaScript 以使用影像作品媒体库。</noscript>
+  <script src="/static/brand.js?v=2.4.0"></script>
+  <script src="/static/site.js?v=2.4.0"></script>
+</body>
+</html>

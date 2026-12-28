@@ -1,0 +1,2290 @@
+{
+  "C00": {
+    "name": "跨课程/独立创作与通用参考",
+    "majors": [
+      "通用"
+    ],
+    "major_label": "跨专业通用",
+    "module": "跨课程与通用参考",
+    "direction": "",
+    "nature": "通用",
+    "semester": "",
+    "credits": "",
+    "hours": "",
+    "is_core": false,
+    "topic": "综合创作",
+    "kind": "",
+    "aliases": [
+      "独立创作",
+      "通用参考",
+      "经典拉片"
+    ],
+    "order": 0
+  },
+  "C09": {
+    "name": "影视剪辑基础",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "3",
+    "hours": "48",
+    "is_core": true,
+    "topic": "剪辑",
+    "kind": "",
+    "aliases": [
+      "影视剪辑艺术",
+      "非线性编辑基础"
+    ],
+    "order": 1
+  },
+  "C23": {
+    "name": "影视虚拟制作",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "虚拟制作",
+    "kind": "实验与跨媒介",
+    "aliases": [
+      "虚拟制片技术与应用",
+      "虚拟制片"
+    ],
+    "order": 2
+  },
+  "C01": {
+    "name": "新闻采访与写作",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "新闻采编",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 3
+  },
+  "C04": {
+    "name": "画面编辑",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "3",
+    "hours": "48",
+    "is_core": true,
+    "topic": "画面编辑",
+    "kind": "",
+    "aliases": [],
+    "order": 4
+  },
+  "C05": {
+    "name": "导演艺术基础",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "导演创作",
+    "kind": "",
+    "aliases": [],
+    "order": 5
+  },
+  "C24": {
+    "name": "智能影像伦理与素养",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "2",
+    "hours": "32",
+    "is_core": true,
+    "topic": "智能影像伦理",
+    "kind": "",
+    "aliases": [
+      "人工智能伦理"
+    ],
+    "order": 6
+  },
+  "C25": {
+    "name": "智能影像创意与表达",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "智能影像",
+    "kind": "",
+    "aliases": [],
+    "order": 7
+  },
+  "C26": {
+    "name": "机器学习与模式识别",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "AI算法",
+    "kind": "",
+    "aliases": [],
+    "order": 8
+  },
+  "C27": {
+    "name": "智能影像艺术创作",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "智能影像",
+    "kind": "",
+    "aliases": [],
+    "order": 9
+  },
+  "C15": {
+    "name": "纪录片创作",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "3",
+    "hours": "48",
+    "is_core": true,
+    "topic": "纪录创作",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 10
+  },
+  "C28": {
+    "name": "计算机视觉与智能影像",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "智能影像",
+    "kind": "",
+    "aliases": [],
+    "order": 11
+  },
+  "C07": {
+    "name": "剧情片创作",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "6",
+    "credits": "3",
+    "hours": "48",
+    "is_core": true,
+    "topic": "剧情创作",
+    "kind": "虚构叙事",
+    "aliases": [],
+    "order": 12
+  },
+  "C29": {
+    "name": "媒体内容智控",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "内容智控",
+    "kind": "",
+    "aliases": [
+      "平台算法逻辑与应用"
+    ],
+    "order": 13
+  },
+  "C17": {
+    "name": "视听节目创意与策划",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": true,
+    "topic": "节目策划",
+    "kind": "视听节目与栏目",
+    "aliases": [
+      "视听节目策划与创意",
+      "视听视听节目创意与策划"
+    ],
+    "order": 14
+  },
+  "C06": {
+    "name": "专业综合创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": true,
+    "topic": "综合创作",
+    "kind": "",
+    "aliases": [
+      "视听节目综合创作",
+      "智能影像综合创作",
+      "毕设创作"
+    ],
+    "order": 15
+  },
+  "C03": {
+    "name": "摄影技术与艺术",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "2",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "摄影",
+    "kind": "",
+    "aliases": [],
+    "order": 16
+  },
+  "C30": {
+    "name": "影视后期与特效合成",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "后期特效",
+    "kind": "",
+    "aliases": [],
+    "order": 17
+  },
+  "C31": {
+    "name": "视听语言",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "视听语言",
+    "kind": "",
+    "aliases": [],
+    "order": 18
+  },
+  "C32": {
+    "name": "镜头设计与动态预览",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "虚拟制作",
+    "kind": "",
+    "aliases": [],
+    "order": 19
+  },
+  "C33": {
+    "name": "传播学原理",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "传播学原理",
+    "kind": "",
+    "aliases": [],
+    "order": 20
+  },
+  "C34": {
+    "name": "纪录片精品解析",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "纪录拉片",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 21
+  },
+  "C35": {
+    "name": "设计基础",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "设计基础",
+    "kind": "",
+    "aliases": [
+      "视觉美学与设计思维"
+    ],
+    "order": 22
+  },
+  "C36": {
+    "name": "影视音乐音响",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "声音设计",
+    "kind": "",
+    "aliases": [],
+    "order": 23
+  },
+  "C37": {
+    "name": "数据结构与算法",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "数据结构与算",
+    "kind": "",
+    "aliases": [],
+    "order": 24
+  },
+  "C13": {
+    "name": "新媒体创意与运营",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "新媒体",
+    "kind": "",
+    "aliases": [
+      "智能媒介产品策划与运营"
+    ],
+    "order": 25
+  },
+  "C38": {
+    "name": "VR叙事技术与应用",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "6",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "交互与VR",
+    "kind": "实验与跨媒介",
+    "aliases": [],
+    "order": 26
+  },
+  "C19": {
+    "name": "融合传播实务",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "专业主干与核心课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "融合报道",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 27
+  },
+  "C39": {
+    "name": "美学原理",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "文艺编导方向",
+    "nature": "专业选修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "美学原理",
+    "kind": "",
+    "aliases": [],
+    "order": 28
+  },
+  "C18": {
+    "name": "剧本写作",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "文艺编导方向",
+    "nature": "专业选修",
+    "semester": "4",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "剧本",
+    "kind": "虚构叙事",
+    "aliases": [],
+    "order": 29
+  },
+  "C21": {
+    "name": "电视导播",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "文艺编导方向",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "导播实践",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 30
+  },
+  "C12": {
+    "name": "文艺节目编导",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "文艺编导方向",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "节目编导",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 31
+  },
+  "C40": {
+    "name": "中外新闻史",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "电视编导方向",
+    "nature": "专业选修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "中外新闻史",
+    "kind": "",
+    "aliases": [],
+    "order": 32
+  },
+  "C22": {
+    "name": "非虚构写作",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "电视编导方向",
+    "nature": "专业选修",
+    "semester": "4",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "非虚构写作",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 33
+  },
+  "C08": {
+    "name": "国际新闻实务",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "电视编导方向",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "国际新闻",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 34
+  },
+  "C41": {
+    "name": "电视新闻报道",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "电视编导方向",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "电视新闻报道",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 35
+  },
+  "C42": {
+    "name": "网络传播概论",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "网络视听节目编导方向",
+    "nature": "专业选修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "网络传播概论",
+    "kind": "",
+    "aliases": [],
+    "order": 36
+  },
+  "C11": {
+    "name": "文案写作",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "网络视听节目编导方向",
+    "nature": "专业选修",
+    "semester": "4",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "文案",
+    "kind": "",
+    "aliases": [],
+    "order": 37
+  },
+  "C10": {
+    "name": "数据可视化",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "网络视听节目编导方向",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "数据叙事",
+    "kind": "实验与跨媒介",
+    "aliases": [],
+    "order": 38
+  },
+  "C16": {
+    "name": "网络视听节目创作",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "专业方向必选课程",
+    "direction": "网络视听节目编导方向",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "网络视听",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 39
+  },
+  "C43": {
+    "name": "产教融合综合实训",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5/6/7",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "产教融合综合",
+    "kind": "",
+    "aliases": [],
+    "order": 40
+  },
+  "C44": {
+    "name": "跨文化传播实务",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5/6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "国际传播",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 41
+  },
+  "C45": {
+    "name": "出镜记者",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "出镜记者",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 42
+  },
+  "C46": {
+    "name": "国际传播实践",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "国际传播",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 43
+  },
+  "C47": {
+    "name": "多讯道节目制作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "多讯道节目制",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 44
+  },
+  "C48": {
+    "name": "广告创意与制作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "广告与品牌",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 45
+  },
+  "C49": {
+    "name": "影视后期包装与制作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "影视后期包装",
+    "kind": "",
+    "aliases": [],
+    "order": 46
+  },
+  "C50": {
+    "name": "影视物料设计与制作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "广告与品牌",
+    "kind": "",
+    "aliases": [],
+    "order": 47
+  },
+  "C51": {
+    "name": "微短剧创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "微短剧",
+    "kind": "虚构叙事",
+    "aliases": [],
+    "order": 48
+  },
+  "C52": {
+    "name": "微纪实作品创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "微纪实",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 49
+  },
+  "C53": {
+    "name": "文本写作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "文本写作",
+    "kind": "",
+    "aliases": [],
+    "order": 50
+  },
+  "C54": {
+    "name": "新媒体视频节目创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "新媒体视频节",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 51
+  },
+  "C55": {
+    "name": "新媒体运营",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "新媒体运营",
+    "kind": "",
+    "aliases": [],
+    "order": 52
+  },
+  "C56": {
+    "name": "智能影像工作坊",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "智能影像",
+    "kind": "实验与跨媒介",
+    "aliases": [],
+    "order": 53
+  },
+  "C57": {
+    "name": "融创视听作品创意与制作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "融创视听作品",
+    "kind": "",
+    "aliases": [],
+    "order": 54
+  },
+  "C58": {
+    "name": "融合创意与报道",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "融合创意与报",
+    "kind": "非虚构纪实",
+    "aliases": [],
+    "order": 55
+  },
+  "C59": {
+    "name": "音频节目创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "“实践共同体”方向班课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "广播剧与播客",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 56
+  },
+  "C60": {
+    "name": "第一学年小学期（认知实习）",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "集中实践与毕业创作环节",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "2—3",
+    "credits": "1",
+    "hours": "2周",
+    "is_core": false,
+    "topic": "第一学年小学",
+    "kind": "",
+    "aliases": [],
+    "order": 57
+  },
+  "C61": {
+    "name": "第二学年小学期（社会实践）",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "集中实践与毕业创作环节",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4—5",
+    "credits": "1",
+    "hours": "2周",
+    "is_core": false,
+    "topic": "第二学年小学",
+    "kind": "",
+    "aliases": [],
+    "order": 58
+  },
+  "C62": {
+    "name": "第三学年小学期（专业实习）",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "集中实践与毕业创作环节",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "6—7",
+    "credits": "2",
+    "hours": "4周",
+    "is_core": false,
+    "topic": "第三学年小学",
+    "kind": "",
+    "aliases": [],
+    "order": 59
+  },
+  "C63": {
+    "name": "毕业实习",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "集中实践与毕业创作环节",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "4周",
+    "is_core": false,
+    "topic": "毕业实习",
+    "kind": "",
+    "aliases": [],
+    "order": 60
+  },
+  "C64": {
+    "name": "毕业设计（创作、论文）",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "集中实践与毕业创作环节",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "8",
+    "credits": "8",
+    "hours": "16周",
+    "is_core": false,
+    "topic": "毕业创作",
+    "kind": "",
+    "aliases": [],
+    "order": 61
+  },
+  "C65": {
+    "name": "影像美学",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": true,
+    "topic": "影像美学",
+    "kind": "",
+    "aliases": [],
+    "order": 62
+  },
+  "C66": {
+    "name": "学科专业导学与学业规划",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "1",
+    "credits": "1",
+    "hours": "16",
+    "is_core": false,
+    "topic": "学科专业导学",
+    "kind": "",
+    "aliases": [],
+    "order": 63
+  },
+  "C67": {
+    "name": "广播电视导论",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "1",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "广播电视导论",
+    "kind": "",
+    "aliases": [],
+    "order": 64
+  },
+  "C68": {
+    "name": "影视精品导视",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "1-2",
+    "credits": "6",
+    "hours": "32+64",
+    "is_core": false,
+    "topic": "经典拉片",
+    "kind": "",
+    "aliases": [
+      "影视精品导视1",
+      "影视精品导视2"
+    ],
+    "order": 65
+  },
+  "C69": {
+    "name": "智能影像概论",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "1",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "智能影像概论",
+    "kind": "",
+    "aliases": [],
+    "order": 66
+  },
+  "C70": {
+    "name": "高等数学",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "1-2",
+    "credits": "4",
+    "hours": "64",
+    "is_core": false,
+    "topic": "高等数学",
+    "kind": "",
+    "aliases": [],
+    "order": 67
+  },
+  "C71": {
+    "name": "新闻学概论",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "2",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "新闻学概论",
+    "kind": "",
+    "aliases": [],
+    "order": 68
+  },
+  "C72": {
+    "name": "程序基础",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "程序基础",
+    "kind": "",
+    "aliases": [],
+    "order": 69
+  },
+  "C73": {
+    "name": "艺术概论",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "艺术概论",
+    "kind": "",
+    "aliases": [],
+    "order": 70
+  },
+  "C74": {
+    "name": "新媒体概论",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "4",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "新媒体概论",
+    "kind": "",
+    "aliases": [
+      "新媒体导论"
+    ],
+    "order": 71
+  },
+  "C75": {
+    "name": "新媒体艺术",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "学科平台与理论拉片课程",
+    "direction": "",
+    "nature": "专业必修/选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "新媒体艺术",
+    "kind": "实验与跨媒介",
+    "aliases": [],
+    "order": 72
+  },
+  "C76": {
+    "name": "AIGC跨界创作",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "AIGC创作",
+    "kind": "实验与跨媒介",
+    "aliases": [],
+    "order": 73
+  },
+  "C02": {
+    "name": "AI影视编创与制作",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "AI影视制作",
+    "kind": "",
+    "aliases": [],
+    "order": 74
+  },
+  "C77": {
+    "name": "交互叙事与跨媒体叙事",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "交互与VR",
+    "kind": "实验与跨媒介",
+    "aliases": [
+      "人机交互基础与交互叙事",
+      "交互叙事"
+    ],
+    "order": 75
+  },
+  "C78": {
+    "name": "传播学研究方法",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "传播学研究方",
+    "kind": "",
+    "aliases": [],
+    "order": 76
+  },
+  "C79": {
+    "name": "剧作基础",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "剧作基础",
+    "kind": "虚构叙事",
+    "aliases": [],
+    "order": 77
+  },
+  "C80": {
+    "name": "劳动教育社会实践",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "劳动教育社会",
+    "kind": "",
+    "aliases": [],
+    "order": 78
+  },
+  "C81": {
+    "name": "图像处理技术",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "图像处理技术",
+    "kind": "",
+    "aliases": [
+      "Photoshop",
+      "PS图像处理"
+    ],
+    "order": 79
+  },
+  "C82": {
+    "name": "媒介素养",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "媒介素养",
+    "kind": "",
+    "aliases": [],
+    "order": 80
+  },
+  "C83": {
+    "name": "影视美育社会实践",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "影视美育社会",
+    "kind": "",
+    "aliases": [],
+    "order": 81
+  },
+  "C84": {
+    "name": "戏剧概论",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "戏剧概论",
+    "kind": "",
+    "aliases": [],
+    "order": 82
+  },
+  "C85": {
+    "name": "智能声音创意与设计",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "影视声音",
+    "kind": "",
+    "aliases": [
+      "智能影视声音创作",
+      "影视音乐音响"
+    ],
+    "order": 83
+  },
+  "C86": {
+    "name": "照明基础",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "光影布光",
+    "kind": "",
+    "aliases": [],
+    "order": 84
+  },
+  "C87": {
+    "name": "社会学基础",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "社会学基础",
+    "kind": "",
+    "aliases": [],
+    "order": 85
+  },
+  "C88": {
+    "name": "艺术项目策划",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "艺术项目策划",
+    "kind": "",
+    "aliases": [],
+    "order": 86
+  },
+  "C89": {
+    "name": "表演艺术",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "表演艺术",
+    "kind": "",
+    "aliases": [],
+    "order": 87
+  },
+  "C90": {
+    "name": "镜头分析与应用",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "视听分析",
+    "kind": "",
+    "aliases": [],
+    "order": 88
+  },
+  "C91": {
+    "name": "传播心理学",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "传播心理学",
+    "kind": "",
+    "aliases": [],
+    "order": 89
+  },
+  "C92": {
+    "name": "口语表达",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "口语表达",
+    "kind": "",
+    "aliases": [],
+    "order": 90
+  },
+  "C93": {
+    "name": "录音技术基础",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "声音设计",
+    "kind": "",
+    "aliases": [],
+    "order": 91
+  },
+  "C94": {
+    "name": "影视后期技术",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "影视后期技术",
+    "kind": "",
+    "aliases": [
+      "After Effects",
+      "AE后期"
+    ],
+    "order": 92
+  },
+  "C95": {
+    "name": "文艺晚会创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "文艺晚会创作",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 93
+  },
+  "C96": {
+    "name": "智能传播概论",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "智能传播概论",
+    "kind": "",
+    "aliases": [],
+    "order": 94
+  },
+  "C97": {
+    "name": "电视剧专题解析",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "剧集解析",
+    "kind": "",
+    "aliases": [],
+    "order": 95
+  },
+  "C98": {
+    "name": "直播电商实务",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "直播电商实务",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 96
+  },
+  "C99": {
+    "name": "短视频创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "短视频",
+    "kind": "",
+    "aliases": [],
+    "order": 97
+  },
+  "C100": {
+    "name": "音频节目编导",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "6",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "广播剧与播客",
+    "kind": "视听节目与栏目",
+    "aliases": [],
+    "order": 98
+  },
+  "C101": {
+    "name": "专业英语",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "专业英语",
+    "kind": "",
+    "aliases": [],
+    "order": 99
+  },
+  "C102": {
+    "name": "传媒艺术发展前沿",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "传媒艺术发展",
+    "kind": "",
+    "aliases": [],
+    "order": 100
+  },
+  "C103": {
+    "name": "大语言模型影视编创",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "AI编创",
+    "kind": "",
+    "aliases": [
+      "智能内容生产",
+      "AI写作",
+      "大模型影视编创"
+    ],
+    "order": 101
+  },
+  "C104": {
+    "name": "媒介批评",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "媒介批评",
+    "kind": "",
+    "aliases": [],
+    "order": 102
+  },
+  "C105": {
+    "name": "学术写作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "学术写作",
+    "kind": "",
+    "aliases": [],
+    "order": 103
+  },
+  "C106": {
+    "name": "广播剧创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "广播剧与播客",
+    "kind": "虚构叙事",
+    "aliases": [],
+    "order": 104
+  },
+  "C107": {
+    "name": "影视置景艺术",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "影视置景艺术",
+    "kind": "",
+    "aliases": [],
+    "order": 105
+  },
+  "C108": {
+    "name": "数字虚拟技术应用",
+    "majors": [
+      "智能影像艺术"
+    ],
+    "major_label": "智能影像艺术",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "数字虚拟技术",
+    "kind": "",
+    "aliases": [
+      "数字虚拟技术应用基础",
+      "数字人技术与应用"
+    ],
+    "order": 106
+  },
+  "C109": {
+    "name": "数字虚拟技术应用基础",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "广播电视编导",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "数字虚拟技术",
+    "kind": "",
+    "aliases": [
+      "数字虚拟技术应用",
+      "数字人技术与应用"
+    ],
+    "order": 107
+  },
+  "C110": {
+    "name": "数据编程技术",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "数据编程技术",
+    "kind": "",
+    "aliases": [
+      "Python",
+      "Python数据编程"
+    ],
+    "order": 108
+  },
+  "C111": {
+    "name": "文艺批评",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "文艺批评",
+    "kind": "",
+    "aliases": [],
+    "order": 109
+  },
+  "C112": {
+    "name": "文艺理论专题",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "文艺理论专题",
+    "kind": "",
+    "aliases": [],
+    "order": 110
+  },
+  "C113": {
+    "name": "新闻传播理论专题",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "新闻传播理论",
+    "kind": "",
+    "aliases": [],
+    "order": 111
+  },
+  "C114": {
+    "name": "比较媒介分析",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "自主发展专业选修课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "比较媒介分析",
+    "kind": "",
+    "aliases": [],
+    "order": 112
+  },
+  "C115": {
+    "name": "大学生职业发展与就业指导",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "双创就业与现行延续课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "1-8",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "大学生职业发",
+    "kind": "",
+    "aliases": [],
+    "order": 113
+  },
+  "C116": {
+    "name": "大学生创新创业基础",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "双创就业与现行延续课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "2",
+    "credits": "1",
+    "hours": "16",
+    "is_core": false,
+    "topic": "大学生创新创",
+    "kind": "",
+    "aliases": [],
+    "order": 114
+  },
+  "C117": {
+    "name": "新媒体导论",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "专转本/学期延续",
+    "module": "双创就业与现行延续课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "新媒体",
+    "kind": "",
+    "aliases": [
+      "新媒体概论",
+      "专转本新媒体"
+    ],
+    "order": 115
+  },
+  "C118": {
+    "name": "非线性编辑",
+    "majors": [
+      "广播电视编导"
+    ],
+    "major_label": "专转本/学期延续",
+    "module": "双创就业与现行延续课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "3",
+    "credits": "3",
+    "hours": "48",
+    "is_core": false,
+    "topic": "剪辑",
+    "kind": "",
+    "aliases": [
+      "影视剪辑基础",
+      "专转本非编"
+    ],
+    "order": 116
+  },
+  "C20": {
+    "name": "AI写作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "专转本/学期延续",
+    "module": "双创就业与现行延续课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "AI写作",
+    "kind": "",
+    "aliases": [
+      "大语言模型影视编创",
+      "创意写作"
+    ],
+    "order": 117
+  },
+  "C14": {
+    "name": "智能影视声音创作",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "专转本/学期延续",
+    "module": "双创就业与现行延续课程",
+    "direction": "",
+    "nature": "专业选修",
+    "semester": "5",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "影视声音",
+    "kind": "",
+    "aliases": [
+      "智能声音创意与设计",
+      "影视音乐音响"
+    ],
+    "order": 118
+  },
+  "C119": {
+    "name": "双创教育与创新实践",
+    "majors": [
+      "广播电视编导",
+      "智能影像艺术"
+    ],
+    "major_label": "双专业共享",
+    "module": "双创就业与现行延续课程",
+    "direction": "",
+    "nature": "专业必修",
+    "semester": "7",
+    "credits": "2",
+    "hours": "32",
+    "is_core": false,
+    "topic": "双创教育与创",
+    "kind": "",
+    "aliases": [],
+    "order": 119
+  }
+}

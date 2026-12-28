@@ -1,0 +1,60 @@
+{
+  "schema_version": "cultural_supply_exchange_v1",
+  "exported_at": "2026-12-28T12:00:00Z",
+  "purpose": "regional_public_screening",
+  "as_of_date": "2026-12-28",
+  "items": [
+    {
+      "resource_id": "SYN-RES-001",
+      "version": "V1.2",
+      "title": "【合成样例】大运河非遗手作微纪录",
+      "supply_state": "available",
+      "purposes": [
+        "regional_public_screening",
+        "campus_teaching"
+      ],
+      "topics": [
+        "运河",
+        "非遗",
+        "口述史"
+      ],
+      "duration_minutes": 14.5,
+      "valid_until": "2027-12-31",
+      "has_captions": true,
+      "terminal_profiles": [
+        "standard_h264_mp4",
+        "uhd_hevc_player"
+      ],
+      "source_org": "示范高校影像实验中心（合成）",
+      "restriction_note": ""
+    },
+    {
+      "resource_id": "SYN-RES-002",
+      "version": "V1.0",
+      "title": "【合成样例】老城街巷口述史（缺字幕版）",
+      "supply_state": "restricted",
+      "purposes": [
+        "regional_public_screening"
+      ],
+      "topics": [
+        "口述史",
+        "城市记忆"
+      ],
+      "duration_minutes": 18.0,
+      "valid_until": "2027-06-30",
+      "has_captions": false,
+      "terminal_profiles": [
+        "standard_h264_mp4"
+      ],
+      "source_org": "示范高校影像实验中心（合成）",
+      "restriction_note": "仅限非商业基层公益展映"
+    }
+  ],
+  "revoked_versions": [
+    {
+      "resource_id": "SYN-RES-001",
+      "version": "V1.0",
+      "reason": "已由 V1.2 无障碍字幕修订版替代"
+    }
+  ]
+}

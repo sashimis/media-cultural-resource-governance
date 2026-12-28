@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net" agent="drawio" version="24.0.0">
+  <diagram id="s1-arch" name="S1高校文化资源分析系统架构">
+    <mxGraphModel dx="1200" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="bg" value="S1：高校文化资源分析系统 V1.0 — 总体功能与数据治理架构" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontSize=16;fontStyle=1;fillColor=#f7faf9;strokeColor=#0c6156;strokeWidth=2;spacingTop=10;fontColor=#13332e;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1080" height="580" as="geometry"/>
+        </mxCell>
+        <mxCell id="in1" value="多源校内输入&#xa;40种影音图 / CSV目录批次 / 盘内大文件" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4f1;strokeColor=#0c6156;fontSize=13;fontStyle=1;fontColor=#13332e;" vertex="1" parent="1">
+          <mxGeometry x="50" y="90" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="in2" value="可信代理与双轨门禁&#xa;校内LAN / Tailscale专网 / Funnel外网隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6f4f1;strokeColor=#0c6156;fontSize=13;fontStyle=1;fontColor=#13332e;" vertex="1" parent="1">
+          <mxGeometry x="50" y="220" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="core1" value="片头5秒/片尾字幕离线识读引擎&#xa;PyAV + RapidOCR CPU / 隐私学号剥离&#xa;保守静默治理（绝不覆盖人工已填）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0c6156;strokeWidth=1.5;fontSize=12;fontColor=#192f32;" vertex="1" parent="1">
+          <mxGeometry x="340" y="80" width="270" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="core2" value="双速流媒体兼容引擎&#xa;H.264无损直拷 + libx264/AAC转码&#xa;HTTP 206拉片 + SRT/ASS转WebVTT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0c6156;strokeWidth=1.5;fontSize=12;fontColor=#192f32;" vertex="1" parent="1">
+          <mxGeometry x="340" y="210" width="270" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="core3" value="版本谱系与四维权利判定引擎&#xa;同号去重/异版比较 · 批次一键撤回&#xa;按用途与日期判定：可供/限用/待核/不可供" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff8ec;strokeColor=#b57322;strokeWidth=1.8;fontSize=12;fontStyle=1;fontColor=#4f310d;" vertex="1" parent="1">
+          <mxGeometry x="340" y="340" width="270" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="威联通受管存储与热备层&#xa;可读归档目录 + 脱机metadata.json&#xa;回收站防误删 + SQLite每日热备快照" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2f6;strokeColor=#4a6572;fontSize=12;fontColor=#1c2d38;" vertex="1" parent="1">
+          <mxGeometry x="340" y="480" width="270" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="out1" value="校内在线拉片与教学复用&#xa;六维检索 / 119门双专业课程词典&#xa;原片受控下载与分级删除" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f2fc;strokeColor=#1d4e89;fontSize=12;fontColor=#132a47;" vertex="1" parent="1">
+          <mxGeometry x="690" y="130" width="370" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="out2" value="受控最小对外供给目录导出（JSON / CSV）&#xa;物理剥离校内账号/学号/商业参考片&#xa;防CSV公式注入 + 撤回版本清单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f2fc;strokeColor=#1d4e89;strokeWidth=1.8;fontSize=12;fontStyle=1;fontColor=#132a47;" vertex="1" parent="1">
+          <mxGeometry x="690" y="340" width="370" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="提取演职" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#0c6156;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="in1" target="core1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="安全鉴权" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#0c6156;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="in2" target="core2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="结构化入库" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#b57322;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="core2" target="core3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="账实落盘" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#4a6572;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="core3" target="store">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="流式拉片" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.4;entryX=0;entryY=0.5;strokeColor=#1d4e89;strokeWidth=1.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="core2" target="out1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="对接 S2 供给侧" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#1d4e89;strokeWidth=1.8;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="core3" target="out2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

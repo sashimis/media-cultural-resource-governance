@@ -1,0 +1,19 @@
+# 零购买成本校外双轨访问侧车编排（Tailscale 专网 + Tailscale Funnel 免域名 HTTPS）
+# 使用方式：在威联通 Container Station 或 SSH 中与主 compose.yaml 叠加启动：
+#   docker compose -f compose.yaml -f compose.tailscale.template.yaml up -d
+# 首次启动后查看日志扫码登录一次 Tailscale，即可获得：
+#   1) 管理员加密专网访问（无视校园网 DHCP 换 IP）
+#   2) 教师免装客户端 HTTPS 链接（tailscale funnel --bg http://medialib:8080）
+services:
+  tailscale-gateway:
+    image: tailscale/tailscale:stable
+    hostname: campus-medialib
+    restart: unless-stopped
+    environment:
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_EXTRA_ARGS: "--accept-dns=false"
+    volumes:
+      - ./ts_state:/var/lib/tailscale
+    depends_on:
+      - medialib

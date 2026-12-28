@@ -1,0 +1,74 @@
+name: arts-medialib-v2
+services:
+  medialib:
+    image: python:3.13-slim-bookworm
+    platform: linux/amd64
+    restart: unless-stopped
+    working_dir: /package
+    init: true
+    pids_limit: 220
+    mem_limit: 4096m
+    cpus: 4.0
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "0.0.0.0:__PORT__:8080"
+    environment:
+      INTAKE_MODE: lan
+      SCHOOL_TERM: "__TERM__"
+      QNAP_AUTH_URL: "__QNAP_AUTH_URL__"
+      QNAP_VERIFY_TLS: "0"
+      ADMIN_USERS: "__ADMIN_USERS__"
+      TRUSTED_PROXIES: "127.0.0.1,::1,172.16.0.0/12,100.64.0.0/10"
+      ALLOW_EXTERNAL_TUNNEL: "1"
+      EXTERNAL_CLASSIC_POLICY: "hide"
+      AUTO_GOVERNANCE: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONPATH: /vendor
+      PIP_NO_INDEX: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      FILE_MB: "__FILEMB__"
+      QUOTA_MB: "__QUOTAMB__"
+      STATE_DIR: /state
+      VAULT_DIR: /vault
+      PORT: "8080"
+      ACCOUNTS: /settings/accounts.json
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        umask 027
+        if [ ! -f /vendor/.deps_v2_ready ] || ! cmp -s /package/requirements-linux.txt /vendor/.deps_v2_ready; then
+          python -m pip install --no-cache-dir --no-compile --no-index --upgrade --target /vendor --find-links /package/wheelhouse --only-binary=:all: --require-hashes -r /package/requirements-linux.txt
+          cp /package/requirements-linux.txt /vendor/.deps_v2_ready
+        fi
+        if [ -d /package/wheelhouse_ocr ] && [ -f /package/requirements-ocr-linux.txt ] && ! cmp -s /package/requirements-ocr-linux.txt /vendor/.deps_ocr_ready 2>/dev/null; then
+          python -m pip install --no-cache-dir --no-compile --no-index --target /vendor --find-links /package/wheelhouse_ocr --only-binary=:all: -r /package/requirements-ocr-linux.txt || true
+          cp /package/requirements-ocr-linux.txt /vendor/.deps_ocr_ready
+        fi
+        exec python -B /package/app/siteapp.py
+    volumes:
+      - type: bind
+        source: "__ROOT__/package"
+        target: /package
+        read_only: true
+      - type: bind
+        source: "__ROOT__/settings"
+        target: /settings
+        read_only: true
+      - type: bind
+        source: "__ROOT__/vendor"
+        target: /vendor
+      - type: bind
+        source: "__ROOT__/state"
+        target: /state
+      - type: bind
+        source: "__ROOT__/vault"
+        target: /vault
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4).status == 200 else 1)"]
+      interval: 45s
+      start_period: 120s
+      timeout: 10s
+      retries: 3
