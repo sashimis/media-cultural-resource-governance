@@ -8,6 +8,12 @@
 import re
 from collections import Counter
 
+try:
+    from rust_core_client import core_scan_pii, core_scan_pii_batch
+except Exception:
+    core_scan_pii = None
+    core_scan_pii_batch = None
+
 ID18_RE = re.compile(r'(?<![0-9A-Za-z])([1-8]\d{5}(?:19[4-9]\d|20[0-2]\d)(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![0-9A-Za-z])')
 PHONE_RE = re.compile(r'(?<!\d)(1[3-9]\d{9})(?!\d)')
 STUID_RE = re.compile(r'(?<![0-9A-Za-z])([A-Za-z]?20[1-2]\d{7,10})(?![0-9A-Za-z])')
@@ -59,13 +65,17 @@ def mask_phone(s):
     return f'{s[:3]}****{s[-4:]}' if len(s) == 11 else '***'
 
 
-def scan_text_for_pii(text, filename='', title='', summary_note=''):
+def scan_text_for_pii(text, filename='', title='', summary_note='', _allow_rust=True):
     """扫描文本内容与标题/文件名是否包含高危敏感隐私（PII）。
 
     返回 dict:
       has_pii (bool), risk_level ('none'|'high'), hit_types (list[str]),
       hit_count (int), masked_evidence (str), summary (str)
     """
+    if _allow_rust and core_scan_pii is not None:
+        rs = core_scan_pii(text, filename, title, summary_note)
+        if isinstance(rs, dict) and 'has_pii' in rs:
+            return rs
     hay = '\n'.join(x for x in (title, filename, summary_note, text) if x)
     if not hay.strip():
         return {
@@ -161,15 +171,42 @@ def scan_library_pii(con, now_iso_fn, auto_lock_teacher=True):
     stats = Counter(scanned=0, hit_total=0, auto_locked_now=0, already_restricted=0, skipped_released=0)
     newly_locked = []
 
+    pending_rows = []
     for r in rows:
         stats['scanned'] += 1
         did = r['id']
         if did in released_ids:
             stats['skipped_released'] += 1
             continue
-        res = scan_text_for_pii(r['extracted_text'], r['filename'], r['title'], r['summary_note'])
-        if not res['has_pii']:
-            continue
+        pending_rows.append(r)
+
+    rust_hits_map = None
+    if core_scan_pii_batch is not None and pending_rows:
+        batch_payload = [
+            {
+                'id': r['id'],
+                'text': r['extracted_text'] or '',
+                'filename': r['filename'] or '',
+                'title': r['title'] or '',
+                'summary_note': r['summary_note'] or '',
+            }
+            for r in pending_rows
+        ]
+        batch_res = core_scan_pii_batch(batch_payload, only_hits=True)
+        if isinstance(batch_res, dict) and 'results' in batch_res:
+            rust_hits_map = {it['id']: it for it in batch_res['results']}
+            stats['engine'] = 'sacm-core-rs'
+
+    for r in pending_rows:
+        did = r['id']
+        if rust_hits_map is not None:
+            res = rust_hits_map.get(did)
+            if not res or not res.get('has_pii'):
+                continue
+        else:
+            res = scan_text_for_pii(r['extracted_text'], r['filename'], r['title'], r['summary_note'], _allow_rust=False)
+            if not res['has_pii']:
+                continue
         stats['hit_total'] += 1
         prev_tier = r['access_tier']
         locked_flag = 0

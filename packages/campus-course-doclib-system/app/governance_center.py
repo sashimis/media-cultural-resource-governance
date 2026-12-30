@@ -4,7 +4,7 @@
 1. 跨目录近似多版本聚类：排除 SHA-256 完全相同（100% 字节一致）的精确副本，基于规范核心词干 + 3-gram 字符 Shingle Jaccard 相似度，
    找出“同一份大纲/模板/制度在不同目录或不同格式下存了初稿、修改版、定稿”，标出推荐保留最新版、字数增减差与相似度，辅助一键隐藏旧废稿；
 2. 跨目录虚拟归类合并建议：自动发现同一专业课或同一专题散落在多个物理共享盘目录中的碎片文件夹，输出非破坏性虚拟归并方案（统一 std_dir / category / course_code / sort_weight），
-   可选调用本地 NAS 本机按需 3B 模型精炼合并后的规范专题名。
+   可选调用威联通本机按需 3B 模型精炼合并后的规范专题名。
 """
 import hashlib
 import json
@@ -12,6 +12,11 @@ import re
 import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
+
+try:
+    from rust_core_client import core_near_duplicates
+except Exception:
+    core_near_duplicates = None
 
 VER_TAG_RE = re.compile(r'[_.\-\s]*v(\d+)(?:\.(\d+))?', re.I)
 YEAR_NUM_RE = re.compile(r'20([1-2]\d)')
@@ -93,6 +98,32 @@ def find_near_duplicate_clusters(con, min_sim=0.55, include_hidden=True, max_clu
                    access_tier, bytes, mtime_ns, sha256, text_len, extracted_text, pinned, hidden
             FROM docs WHERE {where} ORDER BY mtime_ns DESC"""
     ).fetchall()
+
+    if core_near_duplicates is not None and rows:
+        docs_payload = [
+            {
+                'id': r['id'],
+                'rel_path': r['rel_path'] or '',
+                'std_dir': r['std_dir'] or '',
+                'filename': r['filename'] or '',
+                'title': r['title'] or '',
+                'ext': r['ext'] or '',
+                'category': r['category'] or '',
+                'course_code': r['course_code'] or '',
+                'access_tier': r['access_tier'] or '',
+                'bytes': int(r['bytes'] or 0),
+                'mtime_ns': int(r['mtime_ns'] or 0),
+                'sha256': r['sha256'] or '',
+                'text_len': int(r['text_len'] or 0),
+                'extracted_text': (r['extracted_text'] or '')[:3200],
+                'pinned': bool(r['pinned']),
+                'hidden': bool(r['hidden']),
+            }
+            for r in rows
+        ]
+        rs_res = core_near_duplicates(docs_payload, min_sim=min_sim, max_clusters=max_clusters)
+        if isinstance(rs_res, dict) and 'summary' in rs_res and 'clusters' in rs_res:
+            return rs_res
 
     # 先按 SHA-256 折叠完全相同的精确副本（保留每组代表件参与近似多版本比对）
     reps = []

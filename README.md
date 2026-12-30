@@ -1,4 +1,4 @@
-# Media & Cultural Resource Governance Suite (V3.0 / V3.7)
+# Media & Cultural Resource Governance Suite (V3.1 / V3.8 + Rust Core V1.0)
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
@@ -14,12 +14,14 @@
 | :--- | :--- | :--- | :---: |
 | **S1：高校影像作品媒体库与文化资源分析系统（V3.0）** | [`packages/campus-cultural-resource-system/`](packages/campus-cultural-resource-system/) | 学院典藏智库风 UI（展签式卡片＋取景框上传区＋119 门专业课模糊检索）、40 类影音图文上传与核显硬转码（`/dev/dri`）、片头/片尾演职离线 OCR 预填、**搜台词跳秒拉片与在线人工精校防覆盖锁**、四维权利判定与受控供给导出 | `8090` |
 | **S1-Doc & Agent：课程文档知识库（V3.7）＋ 双模态统一智能体（V3.0）** | [`packages/campus-course-doclib-system/`](packages/campus-course-doclib-system/) | 三栏居中宽幅「A4 沉浸精读工作台」（Word/Excel/PDF/PPT 双引擎原版式在线渲染＋右侧课程五维检视栏）、**四步双模态影视字幕融合引擎**（`faster-whisper-large-v3-turbo` INT8 逐字切轴 ＋ `cv2` 跳帧 8 联竖向拼图 `RapidOCR` ＋ 本机按需 `Qwen2.5-3B` 语义仲裁）、文件/目录规范命名治理、119 门课五维齐套率体检、PII 敏感隐私自动锁定防火墙、近似多版本聚类与每晚 14 天热备快照 | `8091` / `8092` |
+| **S1-Core-RS：高速治理与流式内核（Rust V1.0）** | [`packages/cultural-asset-core-rs/`](packages/cultural-asset-core-rs/) | 单文件 `3.6 MB` `x86_64-linux-musl` 静态二进制（Axum + Tokio + Rayon，空载 `2.5 MiB`）：DFA 线性 PII 防火墙（59.9× 加速）、紧凑 `u64` 3-gram 近似多版本聚类、64 KiB 栈缓冲流式 SHA-256 与并行扫盘、`pwrite` 分片写入与异步 `HTTP Range 206` 流媒体，并原生接管 `llama-server` 按需启停代理；Python 侧全链路内置自动超时回退 | `8093` / `11434` |
 | **S2：区域文化资源供给分析系统（V1.0）** | [`packages/regional-cultural-supply-system/`](packages/regional-cultural-supply-system/) | 面向社区文化中心与基层公共文化场馆：消费上游脱敏供给目录与撤回清单、六道硬约束可解释筛除与零匹配缺口归因、反事实改进情景测算（What-If）、四态投放漏斗与去重问题复测闭环 | `18770` |
 
 ### 系统架构图（均附原生可编辑 `.drawio` 源文件）
 
 - **S1 总体功能与数据治理架构**：[`docs/S1_architecture.png`](docs/S1_architecture.png)（源图：[`docs/S1_architecture.drawio`](docs/S1_architecture.drawio)）
 - **S1-Doc 课程文档知识库与四步双模态智能体架构**：[`docs/S3_doclib_multimodal_agent_architecture.png`](docs/S3_doclib_multimodal_agent_architecture.png)（源图：[`docs/S3_doclib_multimodal_agent_architecture.drawio`](docs/S3_doclib_multimodal_agent_architecture.drawio)）
+- **S1-Core-RS Python + Rust 混合高速治理内核架构**：[`docs/S4_rust_hybrid_governance_core_architecture.png`](docs/S4_rust_hybrid_governance_core_architecture.png)（源图：[`docs/S4_rust_hybrid_governance_core_architecture.drawio`](docs/S4_rust_hybrid_governance_core_architecture.drawio)）
 - **S2 多约束配对、情景测算与投放复测架构**：[`docs/S2_architecture.png`](docs/S2_architecture.png)（源图：[`docs/S2_architecture.drawio`](docs/S2_architecture.drawio)）
 
 ![S3 DocLib & Multimodal Agent Architecture](docs/S3_doclib_multimodal_agent_architecture.png)
@@ -75,6 +77,7 @@ PORT=18770 python3 app/regional_app.py
 
 ### 4. 运行全套自动化回归与边界测试
 ```bash
+cd packages/cultural-asset-core-rs && cargo test && cd ../..
 python3 packages/campus-course-doclib-system/test_doclib_and_multimodal.py
 python3 packages/regional-cultural-supply-system/test_regional_s2.py
 ```
