@@ -91,7 +91,7 @@ def main():
     if dest.is_symlink() or not dest.parent.is_dir():
         raise ValueError('请选择受控目录')
     current = check_seed_accounts(json.loads(dest.read_text(encoding='utf-8'))) if dest.exists() else {}
-    print('配置本地补充账号（若已联动威联通账号，平时可直接在网页后台管理，无需重跑此脚本）。')
+    print('配置本地补充账号（若已联动本地 NAS 账号，平时可直接在网页后台管理，无需重跑此脚本）。')
     uid = normalize_uid(input('账号名（支持中文或字母数字）：'))
     if not valid_uid(uid):
         raise ValueError('账号名不合法')
@@ -99,7 +99,7 @@ def main():
     role = input('角色 teacher / inspector / admin（默认 teacher）：').strip() or 'teacher'
     if role not in ROLES:
         raise ValueError('角色无效')
-    pw = getpass.getpass('设置本地登录口令（6–128位，留空表示仅经威联通认证）：')
+    pw = getpass.getpass('设置本地登录口令（6–128位，留空表示仅经本地 NAS 认证）：')
     pw_hash = ''
     if pw:
         if not (6 <= len(pw) <= 128) or pw != getpass.getpass('再输入一次确认：'):

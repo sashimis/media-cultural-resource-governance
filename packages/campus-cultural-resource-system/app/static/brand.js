@@ -21,18 +21,35 @@ function tag(label, c = '') {
 }
 function art(n) {
   const palettes = [
-    ['#183c39', '#45786f', '#f3ca8f'],
-    ['#1d3549', '#52738c', '#e6cba6'],
-    ['#2e2836', '#765e73', '#f0c9a8'],
-    ['#1d3d33', '#4c7c66', '#e9da9e'],
+    ['#0B1F46', '#16468C', '#D4B06A'],
+    ['#0E2652', '#1F539E', '#DFC080'],
+    ['#13223F', '#244A7C', '#C9A155'],
+    ['#0B2149', '#194B8F', '#D4B06A'],
   ];
   const [bg, mid, acc] = palettes[Math.abs(n) % palettes.length];
   return (
-    '<div class="art"><svg viewBox="0 0 560 315" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' +
-    '<rect width="560" height="315" fill="' + bg + '"/>' +
-    '<circle cx="430" cy="95" r="56" fill="' + acc + '" opacity=".85"/>' +
-    '<path d="M0 215 Q160 155 320 205 T560 185 V315 H0 Z" fill="' + mid + '" opacity=".8"/>' +
-    '<polygon points="255,125 325,160 255,195" fill="#fff" opacity=".88"/>' +
+    '<div class="art archArt">' +
+    '<div class="archArtInner">' +
+    '<div class="archArtLogos">' +
+    '<img src="/static/univ_crest_white.svg" alt="">' +
+    '<span class="archArtSep"></span>' +
+    '<img src="/static/dept_emblem_white.svg" alt="">' +
+    '</div>' +
+    '<div class="archArtCopy">' +
+    '<small>SCHOOL OF INTELLIGENT MEDIA ARTS · SIMA</small>' +
+    '<b>智能影像与创意媒体学院<br>影像作品典藏库</b>' +
+    '<span>创意驱动 · 科技赋能 · 叙事致远</span>' +
+    '</div>' +
+    '</div>' +
+    '<svg viewBox="0 0 560 315" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' +
+    '<defs><linearGradient id="sg' + Math.abs(n) + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bg + '"/><stop offset="100%" stop-color="' + mid + '"/></linearGradient></defs>' +
+    '<rect width="560" height="315" fill="url(#sg' + Math.abs(n) + ')"/>' +
+    '<g fill="none" stroke="' + acc + '" stroke-width="2" opacity=".75">' +
+    '<path d="M24 54 V24 H54 M506 24 H536 V54 M536 261 V291 H506 M54 291 H24 V261"/>' +
+    '<circle cx="432" cy="118" r="64" opacity=".28"/>' +
+    '<circle cx="432" cy="118" r="42" opacity=".42"/>' +
+    '</g>' +
+    '<path d="M0 248 Q180 202 360 236 T560 212 V315 H0 Z" fill="#07142E" opacity=".45"/>' +
     '</svg></div>'
   );
 }

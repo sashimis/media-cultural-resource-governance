@@ -1,0 +1,87 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17">
+  <diagram id="s3-multimodal-agent" name="DocLib V3.7 and Multimodal Agent V3.0">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bg_title" value="Campus Course Document Library (V3.7) &amp; 4-Stage Multimodal Subtitle / On-Demand 3B Governance Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontStyle=1;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="60" y="20" width="1160" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_web" value="Frontend &amp; Web Services (Decoupled Ports)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBF9F5;strokeColor=#003B90;strokeWidth=1.5;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#003B90;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="330" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_agent" value="Unified Lightweight Governance Agent (:8092)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F6FB;strokeColor=#16468C;strokeWidth=1.5;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#16468C;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="410" y="70" width="460" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_store" value="On-Demand Compute &amp; Zero-Loss Storage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5EA;strokeColor=#A67C2E;strokeWidth=1.5;verticalAlign=top;fontSize=13;fontStyle=1;fontColor=#8A651E;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="910" y="70" width="330" height="640" as="geometry" />
+        </mxCell>
+        <mxCell id="n_s1" value="S1: Media Archive V3.0 (:8090)&#xa;Scheme C Museum-Placard UI&#xa;Hardware Transcoding (/dev/dri)&#xa;Spoken-Line Jump &amp; Inline Edit Lock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#003B90;strokeWidth=1.5;fontSize=12;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="65" y="120" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n_doc" value="S1-Doc: Course DocLib V3.7 (:8091)&#xa;3-Pane Centered Wide A4 Studio&#xa;Dual-Engine Renderer (Web + PDF)&#xa;Right-Side 5D Completeness Inspector" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#003B90;strokeWidth=1.5;fontSize=12;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="65" y="290" width="280" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_s2" value="S2: Regional Supply System (:18770)&#xa;Decoupled Venue 6-Constraint Matcher&#xa;What-If Counterfactual Simulator&#xa;(Consumes Sanitized JSON Schema Only)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F5A4C;strokeWidth=1.5;fontSize=12;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="65" y="540" width="280" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pipe" value="4-Stage Multimodal Subtitle Fusion Engine&#xa;Stage 0: Soft-Sub Direct Extract&#xa;Stage 1: Whisper Large-v3-Turbo INT8 (word_timestamps)&#xa;Stage 2: cv2 Seek + 8-Strip Montage RapidOCR (EN-filtered)&#xa;Stage 3: High-Conf OCR Passthrough + 3B Arbitration&#xa;Stage 4: human_verified=1 Permanent Anti-Overwrite Lock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16468C;strokeWidth=1.5;fontSize=11.5;fontColor=#14223B;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="435" y="115" width="410" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pii" value="PII Privacy Auto-Lock Firewall&#xa;GB 11643-1999 ID Checksum + Phone + Student Roster&#xa;Auto-Switches Hits to Admin-Only Controlled Tier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8C3F36;strokeWidth=1.5;fontSize=11.5;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="435" y="290" width="410" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_gov" value="Archive Governance &amp; 119-Course 5D Audit&#xa;Standard Naming Proposals + Folder Hygiene&#xa;Near-Duplicate Multi-Version Clustering &amp; Virtual Merge&#xa;Syllabus / Lesson Plan / Exam / Demo Video / Student Work" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#16468C;strokeWidth=1.5;fontSize=11.5;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="435" y="405" width="410" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="n_ops" value="Nightly 02:30 Ops &amp; 14-Day Snapshots&#xa;Dual-DB Integrity Check + Stale Chunk Cleanup&#xa;Rolling Compressed SQLite Hot Backups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F5A4C;strokeWidth=1.5;fontSize=11.5;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="435" y="545" width="410" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n_llm" value="On-Demand Local 3B LLM Proxy&#xa;Qwen2.5-3B-Instruct (Q4_K_M GGUF)&#xa;POST /unload Immediately After Batch&#xa;Idle Model Weight RAM = 0 MB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A67C2E;strokeWidth=1.5;fontSize=12;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="935" y="130" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n_db" value="Isolated SQLite WAL Databases&#xa;medialib.sqlite (Works + Transcripts)&#xa;doclib.sqlite (FTS5 + Naming + PII)&#xa;Zero Cross-Port UI Coupling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A67C2E;strokeWidth=1.5;fontSize=12;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="935" y="305" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n_nas" value="Read-Only NAS Shared Volumes&#xa;Original Course Docs (Zero-Mutation)&#xa;Immutable Master Video Vault&#xa;14-Day Snapshot Archive" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A67C2E;strokeWidth=1.5;fontSize=12;fontColor=#14223B;" vertex="1" parent="1">
+          <mxGeometry x="935" y="490" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="Calibrate / VTT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#003B90;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.45;labelBackgroundColor=#FFFFFF;fontSize=11;" edge="1" parent="1" source="n_s1" target="n_pipe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="PII &amp; Audit API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#003B90;strokeWidth=1.5;exitX=1;exitY=0.4;entryX=0;entryY=0.5;labelBackgroundColor=#FFFFFF;fontSize=11;" edge="1" parent="1" source="n_doc" target="n_pii">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="5D &amp; Naming" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16468C;strokeWidth=1.5;exitX=1;exitY=0.75;entryX=0;entryY=0.35;labelBackgroundColor=#FFFFFF;fontSize=11;" edge="1" parent="1" source="n_doc" target="n_gov">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="Sanitized Export" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#1F5A4C;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelBackgroundColor=#FBF9F5;fontSize=11;" edge="1" parent="1" source="n_s1" target="n_s2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="52" y="230" />
+              <mxPoint x="52" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Arbitrate + /unload" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A67C2E;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=#FFFFFF;fontSize=11;" edge="1" parent="1" source="n_pipe" target="n_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="Naming Refine" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#A67C2E;strokeWidth=1.5;exitX=1;exitY=0.25;entryX=0.5;entryY=1;labelBackgroundColor=#FFFFFF;fontSize=11;" edge="1" parent="1" source="n_gov" target="n_llm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="431" />
+              <mxPoint x="890" y="268" />
+              <mxPoint x="1075" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Atomic WAL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16468C;strokeWidth=1.5;exitX=1;exitY=0.65;entryX=0;entryY=0.5;labelBackgroundColor=#FFFFFF;fontSize=11;" edge="1" parent="1" source="n_gov" target="n_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="Hot Snapshot" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1F5A4C;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0;entryY=0.65;labelBackgroundColor=#FFFFFF;fontSize=11;" edge="1" parent="1" source="n_ops" target="n_nas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

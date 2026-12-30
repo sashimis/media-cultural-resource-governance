@@ -6,6 +6,8 @@ import json
 import re
 from collections import defaultdict
 
+from catalog import is_external_reference
+
 ALLOWED_SCOPES = ('校内教学', '跨校交流', '区域公共文化场馆')
 EVIDENCE_STATES = ('已核实', '待核', '权利冲突', '仅内网参考')
 PURPOSES = ('区域公共文化场馆展映', '跨校学术观摩', '二次教学改编', '校内课堂拉片')
@@ -38,10 +40,10 @@ def _as_bool(v, default=False):
     return default
 
 
-def normalize_rights(raw, pool='student', access_level='', has_subtitle=False, web_compatible=True):
+def normalize_rights(raw, pool='student', access_level='', has_subtitle=False, web_compatible=True, origin_type=''):
     """规范化四项独立权利与授权期限（严格 Fail-Closed）。"""
     raw = raw if isinstance(raw, dict) else {}
-    is_classic = (pool == 'classic')
+    is_classic = is_external_reference(pool, origin_type)
     is_hidden = (access_level == '仅内部归档留存（目录隐藏）')
 
     if is_classic:
@@ -106,6 +108,7 @@ def evaluate_supply(work, purpose='区域公共文化场馆展映', eval_date=No
     """按指定用途与评估基准日确定性判定供给四态：可供 / 限用 / 待核 / 不可供。"""
     eval_d = eval_date if (eval_date and DATE_RE.match(str(eval_date))) else today_iso()
     pool = work.get('pool', 'student')
+    origin_type = work.get('origin_type', '')
     vis = work.get('visibility_state', 'published')
     access_level = work.get('access_level', '')
     atts = work.get('attachments') or []
@@ -119,13 +122,14 @@ def evaluate_supply(work, purpose='区域公共文化场馆展映', eval_date=No
         access_level=access_level,
         has_subtitle=has_sub,
         web_compatible=web_compat,
+        origin_type=origin_type,
     )
     reasons = []
     if vis == 'hidden' or access_level == '仅内部归档留存（目录隐藏）':
         return {'status': '不可供', 'reasons': ['内部归档隐藏或已下架，不对外供给'], 'rights': rights, 'eval_date': eval_d}
 
-    if pool == 'classic' and purpose != '校内课堂拉片':
-        return {'status': '不可供', 'reasons': ['经典影视参考片仅限校内课堂拉片，严禁对外展映或分发'], 'rights': rights, 'eval_date': eval_d}
+    if is_external_reference(pool, origin_type) and purpose != '校内课堂拉片':
+        return {'status': '不可供', 'reasons': ['经典影视参考片及外部影视拉片截选仅限校内课堂拉片，严禁对外展映或分发'], 'rights': rights, 'eval_date': eval_d}
 
     if rights['evidence_state'] == '权利冲突':
         return {'status': '待核', 'reasons': ['同版本存在权利冲突记录，必须人工核查后方可判定'], 'rights': rights, 'eval_date': eval_d}

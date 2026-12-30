@@ -102,7 +102,7 @@ def run_all():
         import sqlite3
         from werkzeug.security import generate_password_hash
         con1 = sqlite3.connect(str(tmp / 's1_state/medialib.sqlite'))
-        con1.execute("INSERT INTO users VALUES('s1admin','管理员','admin','local',?,0,'2026-12-28','')", (generate_password_hash('AdminPass88', method='scrypt'),))
+        con1.execute("INSERT INTO users(uid,display_name,role,source,pw_hash,disabled,created,last_login) VALUES('s1admin','管理员','admin','local',?,0,'2026-12-28','')", (generate_password_hash('AdminPass88', method='scrypt'),))
         con1.commit()
         con1.close()
         c1.post('/api/login', json={'uid': 's1admin', 'password': 'AdminPass88'}, headers={**ah, 'X-CSRF': csrf1, 'Origin': 'http://127.0.0.1:8090'})

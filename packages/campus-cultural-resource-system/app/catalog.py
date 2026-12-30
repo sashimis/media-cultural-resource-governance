@@ -8,6 +8,20 @@ BASE_COURSES = json.loads(Path(__file__).with_name('courses.json').read_text(enc
 
 MAJORS = ['广播电视编导', '智能影像艺术']
 
+COLLEGES = {
+    'SIMA': '智能影像与创意媒体学院',
+    'PHOTO': '摄影学院',
+    'DRAMA': '戏剧影视学院',
+    'ANIM': '动画与数字艺术学院',
+    'BROAD': '播音主持艺术学院',
+    'NEWS': '新闻传播学院',
+    'DESIGN': '美术与设计学院',
+    'MUSIC': '音乐学院',
+    'COMMON': '全校公共与跨院通识',
+}
+
+EXTERNAL_REF_ORIGIN = '外部影视拉片截选（仅教学引用）'
+
 COURSE_MODULES = [
     '跨课程与通用参考',
     '专业主干与核心课程',
@@ -37,6 +51,19 @@ POOLS = {
         'default_access': '院内在线播放+允许教师下载',
         'default_ai': '无AI（传统实拍/制作）',
     },
+    'teaching_case': {
+        'label': '课堂授课示例',
+        'folder': '课堂授课示例',
+        'is_original': True,
+        'origins': [
+            '教师自制课堂示范',
+            '课堂实训正反例（病片诊断）',
+            '课程多模态案例包（讲义/分镜+成片）',
+            EXTERNAL_REF_ORIGIN,
+        ],
+        'default_access': '院内在线播放+允许教师下载',
+        'default_ai': '无AI（传统实拍/制作）',
+    },
     'classic': {
         'label': '经典影视分享',
         'folder': '经典影视分享',
@@ -47,7 +74,17 @@ POOLS = {
     },
 }
 
-KINDS = ['虚构叙事', '非虚构纪实', '视听节目与栏目', '实验与跨媒介']
+KINDS = ['虚构叙事', '非虚构纪实', '视听节目与栏目', '动画与数字艺术', '声音与音频创作', '实验与跨媒介']
+
+KIND_CODES = {
+    'fiction': '虚构叙事',
+    'nonfiction': '非虚构纪实',
+    'program': '视听节目与栏目',
+    'animation': '动画与数字艺术',
+    'audio_art': '声音与音频创作',
+    'experimental': '实验与跨媒介',
+}
+KIND_TO_CODE = {v: k for k, v in KIND_CODES.items()}
 
 AI_LEVELS = [
     '无AI（传统实拍/制作）',
@@ -94,8 +131,52 @@ TEACHING_POINTS = [
 ACCESS_LEVELS = [
     '院内在线播放+允许教师下载',
     '仅限院内在线播放（禁下载原片）',
+    '全校在线播放（跨学院共享·禁下载）',
     '仅内部归档留存（目录隐藏）',
 ]
+
+ACCESS_CODES = {
+    'campus_download': '院内在线播放+允许教师下载',
+    'college_play': '仅限院内在线播放（禁下载原片）',
+    'campus_play': '全校在线播放（跨学院共享·禁下载）',
+    'private': '仅内部归档留存（目录隐藏）',
+}
+ACCESS_TO_CODE = {v: k for k, v in ACCESS_CODES.items()}
+
+AI_CODES = {
+    'none': '无AI（传统实拍/制作）',
+    'assist': 'AI局部辅助',
+    'collab': 'AI核心协同（人机混创）',
+    'native': '全流程AIGC原生',
+    'na': '不适用（经典参考片）',
+}
+AI_TO_CODE = {v: k for k, v in AI_CODES.items()}
+
+
+def is_external_reference(pool, origin_type=''):
+    """判断作品是否属于外部版权教学参考片（含经典影视及课堂外部影视拉片截选）。"""
+    return pool == 'classic' or (pool == 'teaching_case' and str(origin_type or '').strip() == EXTERNAL_REF_ORIGIN)
+
+
+def is_original_work(pool, origin_type=''):
+    if is_external_reference(pool, origin_type):
+        return False
+    return bool(POOLS.get(pool, {}).get('is_original', True))
+
+
+def normalize_kind(val):
+    s = str(val or '').strip()
+    return KIND_CODES.get(s, s)
+
+
+def normalize_access(val):
+    s = str(val or '').strip()
+    return ACCESS_CODES.get(s, s)
+
+
+def normalize_ai_level(val):
+    s = str(val or '').strip()
+    return AI_CODES.get(s, s)
 
 MAIN_FORMATS = {
     'mp4': '视频', 'mov': '视频', 'm4v': '视频', 'mkv': '视频', 'webm': '视频',
@@ -120,6 +201,7 @@ CHANNELS = [
     {'id': 'fiction', 'label': '虚构作品'},
     {'id': 'nonfiction', 'label': '非虚构作品'},
     {'id': 'ai', 'label': 'AI 作品专区'},
+    {'id': 'teaching_case', 'label': '课堂授课示例'},
     {'id': 'teacher', 'label': '教师创作'},
     {'id': 'classic', 'label': '经典影视分享'},
 ]
@@ -254,6 +336,110 @@ def suggest(course, title, note, filename, courses=None):
     }
 
 
+def clean_title_from_filename(filename):
+    """从原始文件名中清洗提取干净作品片名（优先提取书名号，自动去学号/日期/扩展名）。"""
+    raw = str(filename or '').strip()
+    if not raw:
+        return ''
+    stem = raw.rsplit('/', 1)[-1].rsplit('\\', 1)[-1]
+    if '.' in stem:
+        stem = stem.rsplit('.', 1)[0]
+    m_book = re.search(r'《([^《》]{1,60})》', stem)
+    if m_book:
+        return m_book.group(1).strip()
+    cleaned = re.sub(r'【\d{6,8}】', ' ', stem)
+    cleaned = re.sub(r'(?<![A-Za-z0-9])[A-Za-z]?\d{8,14}(?![A-Za-z0-9])', ' ', cleaned)
+    cleaned = re.sub(r'(?<![A-Za-z0-9])(COURSE|C\d{2,3})\d*(?![A-Za-z0-9])', ' ', cleaned, flags=re.I)
+    cleaned = re.sub(r'[_\-\s]+', ' ', cleaned).strip(' -_·.')
+    return cleaned[:60]
+
+
+def _subseq_score(q, target):
+    """有序子序列模糊打分：支持简称如 影美->影像美学、新采->新闻采访与写作。"""
+    if not q or not target:
+        return 0
+    if q == target:
+        return 100
+    if target.startswith(q):
+        return 92
+    idx = target.find(q)
+    if idx >= 0:
+        return max(78, 86 - min(idx, 8))
+    qi = 0
+    gaps = 0
+    last_pos = -1
+    for pos, ch in enumerate(target):
+        if qi < len(q) and ch == q[qi]:
+            if last_pos >= 0:
+                gaps += (pos - last_pos - 1)
+            last_pos = pos
+            qi += 1
+            if qi == len(q):
+                return max(58, 74 - min(gaps * 2, 16))
+    return 0
+
+
+def fuzzy_score_course(query, code, info):
+    q = normal(query)
+    if not q:
+        return 1
+    code_n = normal(code)
+    name_n = normal(info.get('name', ''))
+    aliases = [normal(a) for a in (info.get('aliases') or []) if a]
+    hay = normal(' '.join([
+        code,
+        info.get('name', ''),
+        info.get('major_label', ''),
+        *(info.get('majors') or []),
+        info.get('module', ''),
+        info.get('direction', ''),
+        info.get('topic', ''),
+        info.get('college', ''),
+        COLLEGES.get(info.get('college', 'SIMA'), ''),
+        *(info.get('aliases') or []),
+    ]))
+    tokens = [w for w in q.split() if w]
+    best = max(
+        _subseq_score(q, code_n),
+        _subseq_score(q, name_n),
+        max((_subseq_score(q, a) for a in aliases), default=0),
+    )
+    if best >= 58:
+        return best
+    if all(w in hay for w in tokens):
+        return 56
+    if all(_subseq_score(w, name_n) >= 58 or any(_subseq_score(w, a) >= 58 for a in aliases) or w in hay for w in tokens):
+        return 50
+    # 乱序单字覆盖率（仅针对 2 字及以上中文查询）
+    compact = re.sub(r'\s+', '', q)
+    if len(compact) >= 2:
+        hit_cnt = sum(1 for ch in set(compact) if ch in hay)
+        if hit_cnt == len(set(compact)):
+            return 44
+    return 0
+
+
+def fuzzy_search_courses(query, courses=None, curriculum='', college='', limit=30):
+    cmap = courses or BASE_COURSES
+    scored = []
+    for code, info in cmap.items():
+        c_col = info.get('college') or 'SIMA'
+        if college and c_col != college and c_col != 'COMMON':
+            continue
+        if curriculum:
+            if curriculum == 'major:双专业共享' and info.get('major_label') != '双专业共享':
+                continue
+            elif curriculum.startswith('major:') and curriculum[6:] not in (info.get('majors') or []):
+                continue
+            elif curriculum.startswith('module:') and info.get('module') != curriculum[7:]:
+                continue
+        sc = fuzzy_score_course(query, code, info)
+        if sc > 0:
+            scored.append((sc, course_sort_key(code, info), code, info))
+    scored.sort(key=lambda t: (-t[0], t[1]))
+    return [{'code': code, 'score': sc, **info} for sc, _, code, info in scored[:limit]]
+
+
 def channel_match(item, channel):
     if not channel or channel == 'all':
         return True
@@ -263,6 +449,8 @@ def channel_match(item, channel):
         return item.get('kind') == '非虚构纪实'
     if channel == 'ai':
         return item.get('ai_level') in AI_ACTIVE_LEVELS
+    if channel == 'teaching_case':
+        return item.get('pool') == 'teaching_case'
     if channel == 'teacher':
         return item.get('pool') == 'teacher'
     if channel == 'classic':
@@ -289,6 +477,9 @@ def matches(item, query):
         item.get('course_majors_label', ''),
         item.get('course_module', ''),
         item.get('course_nature', ''),
+        item.get('director', ''),
+        item.get('screenwriter', ''),
+        item.get('team_name', ''),
         item.get('creators', ''),
         item.get('instructor', ''),
         item.get('reuse_note', ''),
@@ -298,9 +489,15 @@ def matches(item, query):
     ]
     parts.extend(item.get('course_majors') or [])
     parts.extend(item.get('course_aliases') or [])
+    parts.extend(item.get('reuse_courses') or [])
+    parts.extend(item.get('reuse_course_names') or [])
     parts.extend(item.get('tags') or [])
     parts.extend(item.get('ai_stages') or [])
     parts.extend(item.get('teaching_points') or [])
+    for tm in (item.get('team_members') or []):
+        if isinstance(tm, dict):
+            parts.append(tm.get('role', ''))
+            parts.append(tm.get('name', ''))
     text = normal(' '.join(str(p) for p in parts if p))
     for word in normal(query).split():
         if word in ('虚构', '虚构叙事'):

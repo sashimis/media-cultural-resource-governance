@@ -2,6 +2,8 @@
 from fractions import Fraction
 import json
 import os
+import shutil
+import subprocess
 import sys
 import warnings
 from pathlib import Path
@@ -93,6 +95,65 @@ def _try_remux_h264(src_path, tmp_path):
                 pass
             Path(tmp_path).unlink(missing_ok=True)
             return False
+
+
+def _try_vaapi_transcode(src_path, tmp_path):
+    """利用 Intel 核显（/dev/dri/renderD128）通过 FFmpeg h264_vaapi 硬编码生成全兼容播放流。"""
+    if os.environ.get('DISABLE_HWACCEL', '').lower() in ('1', 'true', 'yes'):
+        return False
+    dri_dev = '/dev/dri/renderD128'
+    ff_bin = shutil.which('ffmpeg')
+    if not ff_bin or not os.path.exists(dri_dev):
+        return False
+    rot = 0
+    try:
+        with av.open(str(src_path), mode='r') as inp:
+            rot = _stream_rotation(_pick_video_stream(inp))
+    except Exception:
+        rot = 0
+
+    env = dict(os.environ)
+    env.setdefault('LIBVA_DRIVER_NAME', 'iHD')
+
+    attempts = []
+    if rot == 0:
+        # 阶段 1：全硬件解码 + 硬件缩放 + h264_vaapi 硬件编码
+        attempts.append([
+            ff_bin, '-y', '-hide_banner', '-loglevel', 'error',
+            '-hwaccel', 'vaapi', '-hwaccel_device', dri_dev, '-hwaccel_output_format', 'vaapi',
+            '-i', str(src_path),
+            '-map', '0:v:0', '-map', '0:a:0?',
+            '-vf', "scale_vaapi=w='min(1920,iw)':h='min(1920,ih)':force_original_aspect_ratio=decrease:format=nv12",
+            '-c:v', 'h264_vaapi', '-qp', '23',
+            '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-ar', '48000',
+            '-movflags', '+faststart',
+            '-f', 'mp4', str(tmp_path),
+        ])
+    # 阶段 2：软件解码（兼容 WMV/RMVB/旋转视频）+ 核显 h264_vaapi 硬件编码
+    attempts.append([
+        ff_bin, '-y', '-hide_banner', '-loglevel', 'error',
+        '-vaapi_device', dri_dev,
+        '-i', str(src_path),
+        '-map', '0:v:0', '-map', '0:a:0?',
+        '-vf', "scale='min(1920,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,format=nv12,hwupload",
+        '-c:v', 'h264_vaapi', '-qp', '23',
+        '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-ar', '48000',
+        '-movflags', '+faststart',
+        '-f', 'mp4', str(tmp_path),
+    ])
+
+    for cmd in attempts:
+        Path(tmp_path).unlink(missing_ok=True)
+        try:
+            res = subprocess.run(cmd, env=env, capture_output=True, timeout=3600)
+            if res.returncode == 0 and Path(tmp_path).is_file() and Path(tmp_path).stat().st_size > 1024:
+                with av.open(str(tmp_path), mode='r') as chk:
+                    if chk.streams.video:
+                        return True
+        except Exception:
+            pass
+    Path(tmp_path).unlink(missing_ok=True)
+    return False
 
 
 def _transcode_video(src_path, tmp_path):
@@ -263,13 +324,24 @@ def build_proxy(src_path, dst_path, proxy_kind='video'):
         else:
             if _try_remux_h264(src, tmp):
                 mode = 'remux_h264'
+            elif _try_vaapi_transcode(src, tmp):
+                mode = 'transcode_h264_vaapi'
             else:
                 _transcode_video(src, tmp)
                 mode = 'transcode_h264'
         if not tmp.is_file() or tmp.stat().st_size < 256:
             raise RuntimeError('生成兼容播放流为空')
         os.replace(tmp, dst)
-        return {'ok': True, 'mode': mode, 'bytes': dst.stat().st_size}
+        drift_ms = None
+        try:
+            with av.open(str(src), mode='r') as s_in, av.open(str(dst), mode='r') as d_in:
+                s_dur = float(s_in.duration) / 1_000_000.0 if s_in.duration else None
+                d_dur = float(d_in.duration) / 1_000_000.0 if d_in.duration else None
+                if s_dur and d_dur:
+                    drift_ms = abs(int(round((d_dur - s_dur) * 1000)))
+        except Exception:
+            drift_ms = None
+        return {'ok': True, 'mode': mode, 'bytes': dst.stat().st_size, 'proxy_drift_ms': drift_ms}
     except Exception:
         tmp.unlink(missing_ok=True)
         raise

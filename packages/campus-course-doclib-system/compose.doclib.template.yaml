@@ -1,0 +1,73 @@
+# Decoupled Campus Course Document Library (V3.7) + Unified Lightweight Governance Agent (V3.0)
+# + On-Demand Local 3B LLM Proxy (0 MB idle weight memory)
+# Copy .env.example to .env and fill in your NAS host paths before running `docker compose up -d`.
+
+services:
+  doclib:
+    image: python:3.13-slim
+    container_name: campus-doclib-v37
+    restart: unless-stopped
+    ports:
+      - "${DOCLIB_PORT:-8091}:8091"
+    environment:
+      DOCLIB_MODE: "${DOCLIB_MODE:-lan}"
+      DOCLIB_PORT: "8091"
+      STATE_DIR: "/state"
+      SRC_COLLEGE: "/sources/college"
+      SRC_PUBLIC: "/sources/public"
+      ADMIN_USERS: "${ADMIN_USERS:-admin_demo}"
+      AGENT_URL: "http://docagent:8092"
+      MEDIALIB_STATE_DIR: "/media_state"
+      QNAP_AUTH_URL: "${QNAP_AUTH_URL:-}"
+    volumes:
+      - ./app:/app:ro
+      - ${DOCLIB_STATE_HOST_DIR:-./state}:/state
+      - ${MEDIALIB_STATE_HOST_DIR:-../campus-cultural-resource-system/state}:/media_state:ro
+      - ${COLLEGE_DOCS_HOST_DIR:-./demo_sources/college}:/sources/college:ro
+      - ${PUBLIC_DOCS_HOST_DIR:-./demo_sources/public}:/sources/public:ro
+    command: ["python3", "-B", "/app/docapp.py"]
+    mem_limit: 1g
+
+  docagent:
+    image: python:3.13-slim
+    container_name: campus-docagent-v30
+    restart: unless-stopped
+    environment:
+      STATE_DIR: "/state"
+      MEDIA_STATE_DIR: "/media_state"
+      MEDIA_VAULT_DIR: "/media_vault"
+      APP_DIR: "/app"
+      SHARED_APP_DIR: "/shared_app"
+      SRC_COLLEGE: "/sources/college"
+      SRC_PUBLIC: "/sources/public"
+      OLLAMA_URL: "http://llm-lite:11434/api/chat"
+      OLLAMA_MODEL: "qwen2.5-3b-instruct"
+      WHISPER_TURBO_DIR: "/state/models/faster-whisper-large-v3-turbo"
+      WHISPER_MODEL_DIR: "/state/models/faster-whisper-small"
+      WHISPER_THREADS: "3"
+    volumes:
+      - ./agent:/agent:ro
+      - ./app:/app:ro
+      - ../campus-cultural-resource-system/app:/shared_app:ro
+      - ${DOCLIB_STATE_HOST_DIR:-./state}:/state
+      - ${MEDIALIB_STATE_HOST_DIR:-../campus-cultural-resource-system/state}:/media_state
+      - ${MEDIALIB_VAULT_HOST_DIR:-../campus-cultural-resource-system/vault}:/media_vault
+      - ${COLLEGE_DOCS_HOST_DIR:-./demo_sources/college}:/sources/college:ro
+      - ${PUBLIC_DOCS_HOST_DIR:-./demo_sources/public}:/sources/public:ro
+    command: ["python3", "-B", "/agent/doc_agent_daemon.py"]
+    mem_limit: 2g
+
+  llm-lite:
+    image: python:3.13-slim
+    container_name: campus-llm-ondemand-3b
+    restart: unless-stopped
+    environment:
+      LLAMA_SERVER_BIN: "/opt/llama/llama-server"
+      GGUF_MODEL_PATH: "/models/qwen2.5-3b-instruct-q4_k_m.gguf"
+      LLM_THREADS: "2"
+      IDLE_TIMEOUT_SEC: "300"
+    volumes:
+      - ./agent/llm_ondemand_proxy.py:/app/llm_ondemand_proxy.py:ro
+      - ${LLM_MODELS_HOST_DIR:-./models}:/models:ro
+    command: ["python3", "-B", "/app/llm_ondemand_proxy.py"]
+    mem_limit: 3g

@@ -1,4 +1,4 @@
-"""威联通 Qu805 免重启部署配置生成器（离线生成 compose.yaml 与目录结构，不连接设备）。"""
+"""本地 NAS  Qu805 免重启部署配置生成器（离线生成 compose.yaml 与目录结构，不连接设备）。"""
 import argparse
 import os
 import re
@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 
 def validate(vals):
     if not re.fullmatch(r'/share/[A-Za-z0-9_\-\u4e00-\u9fff]+(?:/[A-Za-z0-9_\-\u4e00-\u9fff]+)*', vals['ROOT']) or '..' in vals['ROOT']:
-        raise ValueError('ROOT 须为威联通共享卷子目录，例如 /share/Container/MediaLibV2')
+        raise ValueError('ROOT 须为本地 NAS 共享卷子目录，例如 /share/Container/MediaLibV2')
     if not re.fullmatch(r'[A-Za-z0-9\u4e00-\u9fff—\- ]{2,32}', vals['TERM']):
         raise ValueError('学期格式无效')
     for k in ('PORT', 'FILEMB', 'QUOTAMB'):
@@ -37,15 +37,15 @@ def render(vals):
 
 def main():
     os.umask(0o027)
-    ap = argparse.ArgumentParser(description='生成威联通 Container Station 免重启部署目录与 compose.yaml')
+    ap = argparse.ArgumentParser(description='生成本地 NAS  Container Station 免重启部署目录与 compose.yaml')
     ap.add_argument('output', help='本地输出目录（须在程序目录外新建）')
-    ap.add_argument('--root', default='/share/Container/MediaLibV2', help='威联通上的目标存储根路径')
+    ap.add_argument('--root', default='/share/Container/MediaLibV2', help='本地 NAS 上的目标存储根路径')
     ap.add_argument('--term', default='2026—2027 秋季', help='默认学年学期')
     ap.add_argument('--port', default='8090', help='对外访问端口（避开 8080/5001）')
-    ap.add_argument('--qnap-auth-url', default='http://host.docker.internal:8080', help='本机威联通账号核验地址')
+    ap.add_argument('--qnap-auth-url', default='http://host.docker.internal:8080', help='本机本地 NAS 账号核验地址')
     ap.add_argument('--admin-users', default='', help='初始管理员账号列表（逗号分隔，支持中文账号）')
     ap.add_argument('--filemb', default='24576', help='单件上限 MiB（默认 24 GiB）')
-    ap.add_argument('--quotamb', default='1048576', help='总配额 MiB（默认 1 TiB）')
+    ap.add_argument('--quotamb', default='10485760', help='总配额 MiB（默认 10 TiB）')
     a = ap.parse_args()
 
     out_dir = Path(a.output).resolve()
@@ -70,7 +70,7 @@ def main():
     shutil.copyfile(HERE / 'requirements-linux.txt', out_dir / 'package/requirements-linux.txt')
     (out_dir / 'compose.yaml').write_text(yaml_text, encoding='utf-8')
     print(f'已生成免重启部署目录：{out_dir}')
-    print('请将 package/、settings/、vendor/、state/、vault/ 上传至威联通对应目录，在 Container Station 导入 compose.yaml 即可启动。')
+    print('请将 package/、settings/、vendor/、state/、vault/ 上传至本地 NAS 对应目录，在 Container Station 导入 compose.yaml 即可启动。')
 
 
 if __name__ == '__main__':

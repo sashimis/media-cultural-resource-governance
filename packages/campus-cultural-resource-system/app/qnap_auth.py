@@ -1,4 +1,4 @@
-"""威联通 QTS 本机账号实时核验适配器（不落盘明文密码，核验后立即注销临时 SID）。"""
+"""本地 NAS  QTS 本机账号实时核验适配器（不落盘明文密码，核验后立即注销临时 SID）。"""
 import base64
 import re
 import ssl
@@ -50,7 +50,7 @@ def _logout_sid(base_url, sid, ssl_ctx, timeout):
 
 
 def verify_qnap_login(auth_url, username, password, verify_tls=False, timeout=12):
-    """通过威联通 /cgi-bin/authLogin.cgi 实时核验账号口令。
+    """通过本地 NAS  /cgi-bin/authLogin.cgi 实时核验账号口令。
 
     返回 dict:
       - ok: bool
@@ -89,7 +89,7 @@ def verify_qnap_login(auth_url, username, password, verify_tls=False, timeout=12
         return {'ok': False, 'reachable': False, 'is_admin': False, 'groups': [], 'display_name': '', 'reason': 'unreachable'}
 
     try:
-        # 防范 DTD/实体注入：威联通正常 XML 不含 DOCTYPE/ENTITY
+        # 防范 DTD/实体注入：本地 NAS 正常 XML 不含 DOCTYPE/ENTITY
         if b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
             return {'ok': False, 'reachable': True, 'is_admin': False, 'groups': [], 'display_name': '', 'reason': 'unsafe_xml'}
         root = ET.fromstring(raw)
@@ -105,12 +105,12 @@ def verify_qnap_login(auth_url, username, password, verify_tls=False, timeout=12
     if sid:
         _logout_sid(base, sid, ssl_ctx, timeout)
 
-    # 显式拦截被威联通停用或账号本身已过期的账号
+    # 显式拦截被本地 NAS 停用或账号本身已过期的账号
     if text_of('user_enable') == '0' or text_of('user_account_expiry') == '1':
         return {'ok': False, 'reachable': True, 'is_admin': False, 'groups': [], 'display_name': '', 'reason': 'account_disabled_or_expired'}
 
     # 兼容仅使用 SMB、尚未登录 QTS 网页桌面修改初始密码的合法教师账号：
-    # 威联通 QTS 仅在口令校验通过后才返回 user_pw_expiry=1 / pw_status=1 + errorValue=-4 + 匹配的 username；
+    # 本地 NAS  QTS 仅在口令校验通过后才返回 user_pw_expiry=1 / pw_status=1 + errorValue=-4 + 匹配的 username；
     # 错误口令返回 errorValue=-1 且无 username。
     if not passed:
         pw_expiry = text_of('user_pw_expiry') == '1' or text_of('pw_status') == '1'

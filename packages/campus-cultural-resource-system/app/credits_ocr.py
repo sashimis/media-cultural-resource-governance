@@ -92,6 +92,21 @@ INLINE_ROLE_PATTERNS = {
     'screenwriter': [
         re.compile(r'(?:编剧|剧本|撰稿|脚本|Screenplay|Writer)\s*[：:|/]\s*([^\n|｜;；]{2,36})', re.I),
     ],
+    'cinematographer': [
+        re.compile(r'(?:摄影指导|摄影|摄像|掌机|灯光|DP|Cinematography)\s*[：:|/]\s*([^\n|｜;；]{2,36})', re.I),
+    ],
+    'editor': [
+        re.compile(r'(?:后期剪辑|剪辑|后期|调色|Editor)\s*[：:|/]\s*([^\n|｜;；]{2,36})', re.I),
+    ],
+    'aigc': [
+        re.compile(r'(?:AIGC|AI生成|AI制作|视觉特效|特效|VFX)\s*[：:|/]\s*([^\n|｜;；]{2,36})', re.I),
+    ],
+    'sound': [
+        re.compile(r'(?:声音设计|录音|声音|音效|配乐|Sound)\s*[：:|/]\s*([^\n|｜;；]{2,36})', re.I),
+    ],
+    'producer': [
+        re.compile(r'(?:制片人|制片|统筹|Producer)\s*[：:|/]\s*([^\n|｜;；]{2,36})', re.I),
+    ],
     'instructor': [
         re.compile(r'(?:指导教师|指导老师|任课教师|授课教师|导师|Instructor|Supervisor)\s*[：:|/]\s*([^\n|｜;；]{2,36})', re.I),
     ],
@@ -100,6 +115,11 @@ INLINE_ROLE_PATTERNS = {
 EXACT_LABEL_MAP = {
     '导演': 'director', '总导演': 'director', '作者': 'director', '作者姓名': 'director', '主创': 'director', 'director': 'director',
     '编剧': 'screenwriter', '剧本': 'screenwriter', '撰稿': 'screenwriter', '脚本': 'screenwriter', 'writer': 'screenwriter', 'screenplay': 'screenwriter',
+    '摄影': 'cinematographer', '摄像': 'cinematographer', '摄影指导': 'cinematographer', '灯光': 'cinematographer', 'dp': 'cinematographer',
+    '剪辑': 'editor', '后期': 'editor', '后期剪辑': 'editor', '调色': 'editor', 'editor': 'editor',
+    'aigc': 'aigc', 'ai生成': 'aigc', 'ai制作': 'aigc', '特效': 'aigc', '视觉特效': 'aigc', 'vfx': 'aigc',
+    '声音': 'sound', '声音设计': 'sound', '录音': 'sound', '配乐': 'sound', '音效': 'sound', 'sound': 'sound',
+    '制片': 'producer', '制片人': 'producer', '统筹': 'producer', 'producer': 'producer',
     '指导老师': 'instructor', '指导教师': 'instructor', '任课教师': 'instructor', '导师': 'instructor', 'instructor': 'instructor',
 }
 
@@ -286,7 +306,10 @@ def extract_media_credits(file_path, filename='', attachment_paths=None, enable_
     stem = orig_name.rsplit('.', 1)[0] if '.' in orig_name else orig_name
     ext = orig_name.rsplit('.', 1)[-1].lower() if '.' in orig_name else ''
 
-    found = {'title': '', 'director': '', 'screenwriter': '', 'instructor': ''}
+    found = {
+        'title': '', 'director': '', 'screenwriter': '', 'instructor': '',
+        'cinematographer': '', 'editor': '', 'aigc': '', 'sound': '', 'producer': '',
+    }
     pii_counter = [0]
     evidence = []
 
@@ -361,14 +384,20 @@ def extract_media_credits(file_path, filename='', attachment_paths=None, enable_
             suggested_kind = k_name
             break
 
-    creator_parts = []
-    if found['director']:
-        creator_parts.append(f"导演：{found['director']}")
-    if found['screenwriter']:
-        creator_parts.append(f"编剧：{found['screenwriter']}")
+    role_labels = [
+        ('director', '导演'),
+        ('screenwriter', '编剧'),
+        ('cinematographer', '摄影'),
+        ('editor', '剪辑'),
+        ('aigc', 'AIGC/视效'),
+        ('sound', '声音'),
+        ('producer', '制片'),
+    ]
+    team_members = [{'role': lbl, 'name': found[k]} for k, lbl in role_labels if found.get(k)]
+    creator_parts = [f"{m['role']}：{m['name']}" for m in team_members]
     creators = ' ｜ '.join(creator_parts)
 
-    hit_fields = sum(1 for k in ('director', 'screenwriter', 'instructor') if found[k])
+    hit_fields = sum(1 for k in ('director', 'screenwriter', 'instructor', 'cinematographer', 'editor') if found[k])
     confidence = 'high' if hit_fields >= 2 else ('medium' if hit_fields == 1 else 'low')
 
     return {
@@ -376,6 +405,7 @@ def extract_media_credits(file_path, filename='', attachment_paths=None, enable_
         'director': found['director'],
         'screenwriter': found['screenwriter'],
         'instructor': found['instructor'],
+        'team_members': team_members,
         'creators': creators,
         'suggested_kind': suggested_kind,
         'redacted_pii_count': pii_counter[0],

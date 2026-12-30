@@ -1,4 +1,4 @@
-"""威联通影像作品媒体库 V2.0 · 只读账实盘点与 SHA-256 核验工具。"""
+"""本地 NAS 影像作品媒体库 V2.0 · 只读账实盘点与 SHA-256 核验工具。"""
 import argparse
 import hashlib
 import json

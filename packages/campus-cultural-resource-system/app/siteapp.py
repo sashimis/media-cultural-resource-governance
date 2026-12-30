@@ -1,8 +1,8 @@
-"""人工智能创意学院影像作品媒体库 V2.0 · 单容器内网媒体知识库后端。
+"""智能影像与创意媒体学院影像作品媒体库 V2.0 · 单容器内网媒体知识库后端。
 
 核心能力：
 - 自适应校内动态 DHCP IP 与主机名访问（RFC 1918 私网门禁 + 动态同源 CSRF）
-- 威联通本机账号实时核验（支持中文账号）+ 网页端账号/角色/课程管理（零重启生效）
+- 本地 NAS 本机账号实时核验（支持中文账号）+ 网页端账号/角色/课程管理（零重启生效）
 - 六维正交分面元数据 + 原创成果与经典影视分账统计
 - HTTP Range 206 流媒体拉片播放 + SRT 自动转 WebVTT 字幕 + 自动抽帧封面 + 1主片多附件
 - 无全局锁分块上传 + 跨刷新断点续传 + 规范可读目录归档 + 盘内大文件一键扫描认领
@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 import csv
 import datetime
+import gzip
 import hashlib
 import hmac
 import html as std_html
@@ -38,14 +39,19 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from catalog import (
     ACCESS_LEVELS,
+    ACCESS_TO_CODE,
     AI_ACTIVE_LEVELS,
     AI_LEVELS,
     AI_STAGES,
+    AI_TO_CODE,
     AI_TOOL_PRESETS,
     ATTACHMENT_FORMATS,
     BASE_COURSES,
     CHANNELS,
+    COLLEGES,
     COURSE_MODULES,
+    EXTERNAL_REF_ORIGIN,
+    KIND_TO_CODE,
     KINDS,
     LABELS,
     MAIN_FORMATS,
@@ -53,11 +59,20 @@ from catalog import (
     POOLS,
     TEACHING_POINTS,
     channel_match,
+    clean_title_from_filename,
+    fuzzy_search_courses,
+    is_external_reference,
+    is_original_work,
     matches,
+    normalize_access,
+    normalize_ai_level,
+    normalize_kind,
     safe_segment,
     suggest,
 )
+from montage_lab import create_montage_lab_blueprint
 from people import ROLE_LABELS, ROLES, check_seed_accounts, parse_csv_accounts
+from pii_firewall import scan_text_for_pii
 from qnap_auth import normalize_uid, valid_uid, verify_qnap_login
 from rights_engine import (
     ALLOWED_SCOPES,
@@ -191,6 +206,9 @@ def body_obj():
     return p
 
 
+OVERLAY_VPN_NET = ipaddress.ip_network('100.64.0.0/10')
+
+
 def is_private_client(addr):
     if not addr:
         return False
@@ -200,7 +218,7 @@ def is_private_client(addr):
         mapped = getattr(ip, 'ipv4_mapped', None)
         if mapped:
             ip = mapped
-        return bool(ip.is_private or ip.is_loopback or ip.is_link_local)
+        return bool(ip.is_private or ip.is_loopback or ip.is_link_local or ip in OVERLAY_VPN_NET)
     except ValueError:
         return False
 
@@ -242,7 +260,8 @@ def run_credits_ocr_subproc(path, orig_filename='', attachment_paths=None):
             sub_env[env_key] = os.environ[env_key]
     try:
         res = subprocess.run(cmd, capture_output=True, timeout=90, env=sub_env, check=True)
-        return json.loads(res.stdout)
+        lines = [ln.strip() for ln in res.stdout.decode('utf-8', errors='replace').splitlines() if ln.strip().startswith('{')]
+        return json.loads(lines[-1] if lines else res.stdout)
     except Exception as exc:
         logging.getLogger(__name__).warning('credits_ocr_subproc failed: %s', type(exc).__name__)
         return {
@@ -356,6 +375,56 @@ def srt_to_vtt(raw_bytes):
         else:
             lines.append(line)
     return '\n'.join(lines) + '\n'
+
+
+def _parse_cue_ts_ms(ts):
+    m = re.match(r'^(\d{1,2}):(\d{2}):(\d{2})[.,](\d{1,3})$', ts.strip())
+    if m:
+        return ((int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3))) * 1000) + int(m.group(4).ljust(3, '0')[:3])
+    m2 = re.match(r'^(\d{1,2}):(\d{2})[.,](\d{1,3})$', ts.strip())
+    if m2:
+        return ((int(m2.group(1)) * 60 + int(m2.group(2))) * 1000) + int(m2.group(3).ljust(3, '0')[:3])
+    return None
+
+
+def parse_subtitle_cues(raw_bytes):
+    """将 .vtt/.srt/.ass 字幕字节解析为 [(start_ms, end_ms, text), ...] 供台词搜索与跳秒。"""
+    vtt_text = srt_to_vtt(raw_bytes)
+    ts_re = re.compile(r'^(\d{1,2}:\d{2}(?::\d{2})?\.\d{1,3})\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?\.\d{1,3})')
+    lines = vtt_text.split('\n')
+    cues = []
+    i = 0
+    while i < len(lines):
+        m = ts_re.match(lines[i].strip())
+        if not m:
+            i += 1
+            continue
+        t_s = _parse_cue_ts_ms(m.group(1))
+        t_e = _parse_cue_ts_ms(m.group(2))
+        i += 1
+        buf = []
+        while i < len(lines) and lines[i].strip() != '':
+            buf.append(re.sub(r'<[^>]+>', '', lines[i].strip()))
+            i += 1
+        body = ' '.join(x for x in buf if x).strip()
+        if t_s is not None and t_e is not None and body:
+            cues.append((t_s, max(t_e, t_s + 300), body[:240]))
+    return cues
+
+
+def _extract_attachment_text_for_pii(fpath, ext):
+    ext = (ext or '').lower().lstrip('.')
+    try:
+        if ext in ('txt', 'md', 'srt', 'vtt', 'ass', 'ssa', 'json'):
+            return Path(fpath).read_bytes()[:131072].decode('utf-8', errors='ignore')
+        if ext == 'docx':
+            import zipfile
+            with zipfile.ZipFile(fpath, 'r') as zf:
+                xml = zf.read('word/document.xml').decode('utf-8', errors='ignore')
+            return re.sub(r'<[^>]+>', ' ', xml)[:65536]
+    except Exception:
+        return ''
+    return ''
 
 
 def safe_resolve_under(root, rel_path):
@@ -557,10 +626,30 @@ def create(settings):
         evidence TEXT NOT NULL DEFAULT '[]',
         status TEXT NOT NULL DEFAULT 'pending'
     );
+    CREATE TABLE IF NOT EXISTS transcript_segments(
+        work_id TEXT NOT NULL,
+        seg_idx INTEGER NOT NULL,
+        start_ms INTEGER NOT NULL,
+        end_ms INTEGER NOT NULL,
+        text TEXT NOT NULL,
+        source TEXT NOT NULL DEFAULT 'asr',
+        human_verified INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(work_id, seg_idx)
+    );
+    CREATE TABLE IF NOT EXISTS asr_jobs(
+        work_id TEXT PRIMARY KEY,
+        status TEXT NOT NULL DEFAULT 'queued',
+        model TEXT NOT NULL DEFAULT 'faster-whisper-small-int8',
+        segments_count INTEGER NOT NULL DEFAULT 0,
+        elapsed_sec REAL NOT NULL DEFAULT 0,
+        error TEXT NOT NULL DEFAULT '',
+        updated TEXT NOT NULL DEFAULT ''
+    );
     CREATE INDEX IF NOT EXISTS idx_works_pool ON works(pool, visibility_state);
     CREATE INDEX IF NOT EXISTS idx_works_sha ON works(sha256);
     CREATE INDEX IF NOT EXISTS idx_uploads_owner ON uploads(owner, fingerprint);
     CREATE INDEX IF NOT EXISTS idx_att_work ON attachments(work_id);
+    CREATE INDEX IF NOT EXISTS idx_ts_work ON transcript_segments(work_id);
     """)
 
     # 平滑升级既有 SQLite 中的 custom_courses 表结构（兼容 V2.0 旧库零破坏）
@@ -571,6 +660,19 @@ def create(settings):
         c.execute("ALTER TABLE custom_courses ADD COLUMN module TEXT NOT NULL DEFAULT '在线新增与拓展课程'")
     if 'nature' not in cc_cols:
         c.execute("ALTER TABLE custom_courses ADD COLUMN nature TEXT NOT NULL DEFAULT '专业选修'")
+    if 'college_code' not in cc_cols:
+        c.execute("ALTER TABLE custom_courses ADD COLUMN college_code TEXT NOT NULL DEFAULT 'SIMA'")
+    w_cols = {r['name'] for r in c.execute('PRAGMA table_info(works)').fetchall()}
+    if 'college_code' not in w_cols:
+        c.execute("ALTER TABLE works ADD COLUMN college_code TEXT NOT NULL DEFAULT 'SIMA'")
+    u_cols = {r['name'] for r in c.execute('PRAGMA table_info(users)').fetchall()}
+    if 'college_code' not in u_cols:
+        c.execute("ALTER TABLE users ADD COLUMN college_code TEXT NOT NULL DEFAULT 'SIMA'")
+    ts_cols = {r['name'] for r in c.execute('PRAGMA table_info(transcript_segments)').fetchall()}
+    if 'source' not in ts_cols:
+        c.execute("ALTER TABLE transcript_segments ADD COLUMN source TEXT NOT NULL DEFAULT 'asr'")
+    if 'human_verified' not in ts_cols:
+        c.execute('ALTER TABLE transcript_segments ADD COLUMN human_verified INTEGER NOT NULL DEFAULT 0')
 
     # 初始化种子账号（演示模式或本地配置文件）
     if demo:
@@ -728,16 +830,23 @@ def create(settings):
         folder.mkdir(parents=True, exist_ok=True)
         cmap = courses_map or get_courses()
         cinfo = cmap.get(work_row['course'], BASE_COURSES['C00'])
+        origin_t = data_dict.get('origin_type', '')
+        col_code = work_row['college_code'] if 'college_code' in work_row.keys() else 'SIMA'
         card = {
-            'schema_version': '2.1',
+            'schema_version': '2.5',
             'id': work_row['id'],
+            'college_code': col_code,
+            'college_name': COLLEGES.get(col_code, col_code),
             'owner': work_row['owner'],
             'owner_name': work_row['owner_name'],
             'pool': work_row['pool'],
             'pool_label': POOLS[work_row['pool']]['label'],
-            'is_original': POOLS[work_row['pool']]['is_original'],
+            'is_original': is_original_work(work_row['pool'], origin_t),
+            'is_external_reference': is_external_reference(work_row['pool'], origin_t),
             'kind': work_row['kind'],
+            'kind_code': KIND_TO_CODE.get(work_row['kind'], ''),
             'ai_level': work_row['ai_level'],
+            'ai_code': AI_TO_CODE.get(work_row['ai_level'], ''),
             'course': work_row['course'],
             'course_name': cinfo.get('name', ''),
             'course_majors': cinfo.get('majors', []),
@@ -746,6 +855,8 @@ def create(settings):
             'course_nature': cinfo.get('nature', ''),
             'term_or_year': work_row['term_or_year'],
             'access_level': work_row['access_level'],
+            'access_code': ACCESS_TO_CODE.get(work_row['access_level'], ''),
+            'series_code': data_dict.get('series_code', ''),
             'visibility_state': work_row['visibility_state'],
             'sha256': work_row['sha256'],
             'bytes': work_row['bytes'],
@@ -763,6 +874,17 @@ def create(settings):
         tmp.write_text(json.dumps(card, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         os.replace(tmp, folder / 'metadata.json')
 
+    def _row_is_ext_ref(row):
+        if row['pool'] == 'classic':
+            return True
+        if row['pool'] == 'teaching_case':
+            try:
+                ot = json.loads(row['data']).get('origin_type', '')
+            except Exception:
+                ot = ''
+            return is_external_reference(row['pool'], ot)
+        return False
+
     def log_event(con, work_id, action, detail=''):
         actor = g.uid if hasattr(g, 'uid') and g.uid else 'system'
         con.execute(
@@ -773,19 +895,21 @@ def create(settings):
     def can_view_work(row, user):
         if not user:
             return False
-        if getattr(g, 'is_external', False) and row['pool'] == 'classic' and external_classic_policy == 'hide':
+        if getattr(g, 'is_external', False) and _row_is_ext_ref(row) and external_classic_policy == 'hide':
             return False
-        if user['role'] in ('admin', 'inspector') or row['owner'] == user['uid']:
+        if user['role'] in ('admin', 'campus_admin', 'inspector') or row['owner'] == user['uid']:
             return True
         return row['visibility_state'] == 'published' and row['access_level'] != '仅内部归档留存（目录隐藏）'
 
     def can_download_main(row, user):
         if not can_view_work(row, user):
             return False
-        if getattr(g, 'is_external', False) and row['pool'] == 'classic':
+        if getattr(g, 'is_external', False) and _row_is_ext_ref(row):
             return False
-        if user['role'] == 'admin' or row['owner'] == user['uid']:
+        if user['role'] in ('admin', 'campus_admin') or row['owner'] == user['uid']:
             return True
+        if _row_is_ext_ref(row):
+            return False
         return row['access_level'] == '院内在线播放+允许教师下载'
 
     def can_delete_work(row, user):
@@ -832,16 +956,23 @@ def create(settings):
         )
         pool_info = POOLS.get(row['pool'], POOLS['student'])
         course_info = courses_map.get(row['course'], BASE_COURSES['C00'])
+        origin_t = d.get('origin_type', '')
+        col_code = row['college_code'] if 'college_code' in row.keys() else 'SIMA'
         out = {
             **d,
             'id': row['id'],
+            'college_code': col_code,
+            'college_name': COLLEGES.get(col_code, col_code),
             'owner': row['owner'],
             'owner_name': row['owner_name'],
             'pool': row['pool'],
             'pool_label': pool_info['label'],
-            'is_original': pool_info['is_original'],
+            'is_original': is_original_work(row['pool'], origin_t),
+            'is_external_reference': is_external_reference(row['pool'], origin_t),
             'kind': row['kind'],
+            'kind_code': KIND_TO_CODE.get(row['kind'], ''),
             'ai_level': row['ai_level'],
+            'ai_code': AI_TO_CODE.get(row['ai_level'], ''),
             'course': row['course'],
             'courseName': course_info['name'],
             'course_majors': course_info.get('majors', []),
@@ -851,6 +982,16 @@ def create(settings):
             'course_aliases': course_info.get('aliases', []),
             'term_or_year': row['term_or_year'],
             'access_level': row['access_level'],
+            'access_code': ACCESS_TO_CODE.get(row['access_level'], ''),
+            'series_code': d.get('series_code', ''),
+            'team_name': d.get('team_name', ''),
+            'team_members': d.get('team_members') if isinstance(d.get('team_members'), list) else [],
+            'reuse_courses': d.get('reuse_courses') if isinstance(d.get('reuse_courses'), list) else [],
+            'reuse_course_names': [
+                courses_map[c]['name'] for c in (d.get('reuse_courses') if isinstance(d.get('reuse_courses'), list) else [])
+                if c in courses_map
+            ],
+            'clips': d.get('clips') if isinstance(d.get('clips'), list) else [],
             'visibility_state': row['visibility_state'],
             'folder_rel': row['folder_rel'],
             'has_poster': bool(row['poster_rel']),
@@ -875,7 +1016,7 @@ def create(settings):
         return out
 
     def check_space(needed):
-        require(shutil.disk_usage(store).free >= needed + 256 * MB, '威联通可用存储空间不足，暂不接收新文件', 507)
+        require(shutil.disk_usage(store).free >= needed + 256 * MB, '本地 NAS 可用存储空间不足，暂不接收新文件', 507)
 
     def check_quota(needed):
         cutoff = int(time.time()) - STALE_UPLOAD_SECONDS
@@ -899,32 +1040,90 @@ def create(settings):
         )
 
     def parse_work_metadata(p, courses_map, filename_markers=None, media=None, fallback_pool='student'):
-        pool = field(p, 'pool', 16, optional=True, default=fallback_pool)
+        pool = field(p, 'pool', 24, optional=True, default=fallback_pool)
         require(pool in POOLS, '资源主库无效', 400)
         title = field(p, 'title', 100)
         note = field(p, 'note', 600)
-        kind = field(p, 'kind', 24)
+        kind = normalize_kind(field(p, 'kind', 24))
         require(kind in KINDS, '作品体裁无效', 400)
-        ai_level = field(p, 'ai_level', 32)
+        origin_type = field(p, 'origin_type', 48, optional=True, default=POOLS[pool]['origins'][0])
+        is_ext_ref = is_external_reference(pool, origin_type)
+        ai_level = normalize_ai_level(field(p, 'ai_level', 32))
         require(ai_level in AI_LEVELS, 'AI 参与等级无效', 400)
-        access_level = field(p, 'access_level', 32, optional=True, default=POOLS[pool]['default_access'])
+        default_acc = '仅限院内在线播放（禁下载原片）' if is_ext_ref else POOLS[pool]['default_access']
+        access_level = normalize_access(field(p, 'access_level', 36, optional=True, default=default_acc))
         require(access_level in ACCESS_LEVELS, '开放权限级别无效', 400)
+        if is_ext_ref and access_level == '院内在线播放+允许教师下载':
+            access_level = '仅限院内在线播放（禁下载原片）'
 
-        course = field(p, 'course', 12, optional=True, default='C00').upper()
+        college_code = field(p, 'college_code', 24, optional=True, default='').upper()
+        if not college_code:
+            u_col = (g.user.get('college_code') if hasattr(g, 'user') and isinstance(g.user, dict) else '') or 'SIMA'
+            college_code = u_col
+        if college_code not in COLLEGES:
+            college_code = 'SIMA'
+        series_code = field(p, 'series_code', 48, optional=True, default='')
+
+        course = field(p, 'course', 16, optional=True, default='C00').upper()
         if course not in courses_map:
             course = 'C00'
         term_or_year = field(p, 'term_or_year', 32, optional=True, default=term)
-        origin_type = field(p, 'origin_type', 32, optional=True, default=POOLS[pool]['origins'][0])
         director = field(p, 'director', 80, optional=True, default='')
         screenwriter = field(p, 'screenwriter', 80, optional=True, default='')
-        creators = field(p, 'creators', 160, optional=True, default='')
-        if not creators and (director or screenwriter):
+        team_name = field(p, 'team_name', 120, optional=True, default='')
+        raw_tm = p.get('team_members')
+        team_members = []
+        if isinstance(raw_tm, list):
+            seen_tm = set()
+            for item in raw_tm[:16]:
+                if not isinstance(item, dict):
+                    continue
+                r_txt = re.sub(r'[\x00-\x1f\x7f]', '', str(item.get('role') or '主创')).strip()[:24] or '主创'
+                n_txt = re.sub(r'[\x00-\x1f\x7f]', '', str(item.get('name') or '')).strip()[:80]
+                if not n_txt:
+                    continue
+                pair = (r_txt, n_txt)
+                if pair not in seen_tm:
+                    seen_tm.add(pair)
+                    team_members.append({'role': r_txt, 'name': n_txt})
+        if team_members:
+            if not director:
+                d_names = [m['name'] for m in team_members if '导演' in m['role']]
+                if d_names:
+                    director = '、'.join(dict.fromkeys(d_names))[:80]
+            if not screenwriter:
+                s_names = [m['name'] for m in team_members if any(k in m['role'] for k in ('编剧', '剧本', '撰稿'))]
+                if s_names:
+                    screenwriter = '、'.join(dict.fromkeys(s_names))[:80]
+        if director and not any('导演' in m['role'] and director in m['name'] for m in team_members) and len(team_members) < 16:
+            if not any('导演' in m['role'] for m in team_members):
+                team_members.insert(0, {'role': '导演', 'name': director})
+        if screenwriter and not any(any(k in m['role'] for k in ('编剧', '剧本', '撰稿')) for m in team_members) and len(team_members) < 16:
+            team_members.append({'role': '编剧', 'name': screenwriter})
+        creators = field(p, 'creators', 400, optional=True, default='')
+        if team_members or (not creators and (team_name or director or screenwriter)):
             c_parts = []
-            if director:
-                c_parts.append(f'导演：{director}')
-            if screenwriter:
-                c_parts.append(f'编剧：{screenwriter}')
-            creators = ' ｜ '.join(c_parts)
+            if team_name:
+                c_parts.append(team_name)
+            if team_members:
+                for m in team_members:
+                    seg = f"{m['role']}：{m['name']}"
+                    if seg not in c_parts:
+                        c_parts.append(seg)
+            else:
+                if director and director not in team_name:
+                    c_parts.append(f'导演：{director}')
+                if screenwriter and screenwriter not in team_name:
+                    c_parts.append(f'编剧：{screenwriter}')
+            if c_parts:
+                creators = ' ｜ '.join(c_parts)[:400]
+        raw_rc = p.get('reuse_courses')
+        reuse_courses = []
+        if isinstance(raw_rc, list):
+            for rc in raw_rc[:8]:
+                code_u = str(rc or '').strip().upper()
+                if code_u and code_u != 'C00' and code_u in courses_map and code_u not in reuse_courses:
+                    reuse_courses.append(code_u)
         instructor = field(p, 'instructor', 80, optional=True, default=g.user['display_name'] if g.user else '')
         reuse_note = field(p, 'reuse_note', 300, optional=True, default='')
         rights_raw = p.get('rights') if isinstance(p.get('rights'), dict) else {}
@@ -932,12 +1131,34 @@ def create(settings):
             rights_raw = {**rights_raw, 'version_code': p.get('version_code')}
         if p.get('resource_code') and 'resource_code' not in rights_raw:
             rights_raw = {**rights_raw, 'resource_code': p.get('resource_code')}
-        rights_norm = normalize_rights(rights_raw, pool=pool, access_level=access_level)
+        rights_norm = normalize_rights(rights_raw, pool=pool, access_level=access_level, origin_type=origin_type)
 
         ai_stages = str_list(p, 'ai_stages', allowed=AI_STAGES, max_items=10, max_len=36) if ai_level in AI_ACTIVE_LEVELS else []
         ai_tools = field(p, 'ai_tools', 120, optional=True, default='') if ai_level in AI_ACTIVE_LEVELS else ''
         teaching_points = str_list(p, 'teaching_points', allowed=TEACHING_POINTS, max_items=13, max_len=36)
         tags = str_list(p, 'tags', allowed=None, max_items=16, max_len=24)
+
+        clips_out = []
+        raw_clips = p.get('clips')
+        if isinstance(raw_clips, list):
+            for idx, c_item in enumerate(raw_clips[:24], 1):
+                if not isinstance(c_item, dict):
+                    continue
+                try:
+                    s_ms = int(c_item.get('start_ms', -1))
+                    e_ms = int(c_item.get('end_ms', -1))
+                except (TypeError, ValueError):
+                    continue
+                lbl = str(c_item.get('label') or '').strip()[:80]
+                if 0 <= s_ms < e_ms and lbl:
+                    clips_out.append({
+                        'clip_id': str(c_item.get('clip_id') or f'CL{idx:02d}')[:24],
+                        'start_ms': s_ms,
+                        'end_ms': e_ms,
+                        'label': lbl,
+                        'teaching_point': str(c_item.get('teaching_point') or '')[:40],
+                        'track': c_item.get('track') if c_item.get('track') in ('picture', 'sound', 'subtitle') else 'picture',
+                    })
 
         auto = suggest(course, title, note, '', courses=courses_map)
         for m in (filename_markers or []):
@@ -954,14 +1175,20 @@ def create(settings):
             'course': course,
             'term_or_year': term_or_year,
             'access_level': access_level,
+            'college_code': college_code,
             'data': {
                 'title': title,
                 'note': note,
                 'origin_type': origin_type,
                 'director': director,
                 'screenwriter': screenwriter,
+                'team_name': team_name,
+                'team_members': team_members,
                 'creators': creators,
                 'instructor': instructor,
+                'reuse_courses': reuse_courses,
+                'series_code': series_code,
+                'clips': clips_out,
                 'ai_stages': ai_stages,
                 'ai_tools': ai_tools,
                 'tags': tags,
@@ -1155,6 +1382,7 @@ def create(settings):
                     'proxy_file': proxy_name,
                     'proxy_bytes': int(info.get('bytes') or dst_abs.stat().st_size),
                     'proxy_mode': info.get('mode', ''),
+                    'proxy_drift_ms': info.get('proxy_drift_ms'),
                 })
             except Exception as exc:
                 err_txt = ''
@@ -1303,9 +1531,28 @@ def create(settings):
             "img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
         )
         if request.path.startswith('/static/'):
-            resp.headers['Cache-Control'] = 'no-cache, must-revalidate'
+            if request.args.get('v'):
+                resp.headers['Cache-Control'] = 'public, max-age=604800'
+            else:
+                resp.headers['Cache-Control'] = 'no-cache, must-revalidate'
         elif not request.path.startswith('/api/media/'):
             resp.headers.setdefault('Cache-Control', 'no-store')
+        if (
+            resp.status_code == 200
+            and not resp.direct_passthrough
+            and 'Content-Encoding' not in resp.headers
+            and 'gzip' in (request.headers.get('Accept-Encoding') or '').lower()
+            and not request.path.startswith('/api/media/')
+        ):
+            ct = (resp.content_type or '').lower()
+            if ct.startswith(('text/', 'application/json', 'application/javascript', 'image/svg')):
+                raw_data = resp.get_data()
+                if len(raw_data) >= 1024:
+                    gz_data = gzip.compress(raw_data, compresslevel=6)
+                    resp.set_data(gz_data)
+                    resp.headers['Content-Encoding'] = 'gzip'
+                    resp.headers['Content-Length'] = str(len(gz_data))
+                    resp.headers['Vary'] = 'Accept-Encoding'
         if getattr(g, 'is_https', False) and 'Set-Cookie' in resp.headers:
             cookies = resp.headers.getlist('Set-Cookie')
             resp.headers.poplist('Set-Cookie')
@@ -1331,7 +1578,7 @@ def create(settings):
 
     @app.get('/health')
     def health():
-        return jsonify(ok=bool(one('SELECT 1')), version='2.4', mode=mode)
+        return jsonify(ok=bool(one('SELECT 1')), version='2.6', mode=mode)
 
     @app.get('/api/ping')
     def ping():
@@ -1341,7 +1588,7 @@ def create(settings):
     def boot():
         session.setdefault('csrf', token())
         data = {
-            'version': '2.4',
+            'version': '2.6',
             'mode': mode,
             'demo': demo,
             'qnap_auth': bool(qnap_auth_url),
@@ -1371,8 +1618,20 @@ def create(settings):
                 main_formats=list(MAIN_FORMATS),
                 attachment_formats=list(ATTACHMENT_FORMATS),
                 role_labels=ROLE_LABELS,
+                colleges=COLLEGES,
+                external_ref_origin=EXTERNAL_REF_ORIGIN,
+                research_lab_enabled=True,
             )
         return jsonify(data)
+
+    @app.get('/api/courses/search')
+    def search_courses_api():
+        q = request.args.get('q', '').strip()
+        curr = request.args.get('curriculum', '').strip()
+        col = request.args.get('college', '').strip().upper()
+        lim = min(max(int(request.args.get('limit') or 25), 1), 120)
+        res = fuzzy_search_courses(q, courses=get_courses(), curriculum=curr, college=col, limit=lim)
+        return jsonify(items=res, total=len(res))
 
     @app.post('/api/login')
     def login():
@@ -1417,14 +1676,15 @@ def create(settings):
         qnap_is_admin = False
         qnap_name = uid
 
-        # 1) 本地账号密码优先核验（支持网页补录/导入账号）
-        if local_row and local_row['pw_hash']:
+        # 1) 本地账号密码优先核验（若已设置本地密码哈希，则严格以本地密码为准，不回退放行旧外部密码）
+        has_local_pw = bool(local_row and local_row['pw_hash'])
+        if has_local_pw:
             if check_password_hash(local_row['pw_hash'], pw):
                 authed = True
                 auth_source = local_row['source']
 
-        # 2) 若未命中本地密码且已配置威联通实时认证，调用本机 QNAP authLogin.cgi
-        if not authed and qnap_auth_url:
+        # 2) 未设置本地密码且已配置本地 NAS 实时认证时，调用本机 QNAP authLogin.cgi
+        if not authed and not has_local_pw and qnap_auth_url:
             res = qnap_verifier(qnap_auth_url, uid, pw, verify_tls=qnap_verify_tls)
             if res.get('ok'):
                 authed = True
@@ -1432,11 +1692,11 @@ def create(settings):
                 qnap_is_admin = bool(res.get('is_admin'))
                 qnap_name = res.get('display_name') or uid
             elif not res.get('reachable') and not (local_row and local_row['pw_hash']):
-                abort(503, description='威联通本机账号认证暂不可达，请稍后重试或联系管理员')
+                abort(503, description='本地 NAS 本机账号认证暂不可达，请稍后重试或联系管理员')
         elif not authed:
             check_password_hash(fake_pw, pw)
 
-        require(authed, '账号或密码错误，请核对原有威联通账号密码', 401)
+        require(authed, '账号或密码错误，请核对原有本地 NAS 账号密码', 401)
         with meta_lock:
             attempts[rate_key].clear()
 
@@ -1610,10 +1870,25 @@ def create(settings):
                 con.execute('UPDATE uploads SET offset=?,mtime=? WHERE id=?', (end, int(time.time()), key))
         return jsonify(offset=end)
 
-    def build_archive_folder(pool, term_or_year, work_id, title):
+    def build_archive_folder(pool, term_or_year, work_id, title, course_code='C00', origin_type='', director='', courses_map=None):
         pool_dir = POOLS[pool]['folder']
-        year_dir = safe_segment(term_or_year, fallback='未分学期', max_len=24)
-        work_dir = f'【{work_id}】{safe_segment(title, fallback="未命名作品", max_len=40)}'
+        t_clean = str(term_or_year or '').strip().replace('—', '-').replace('–', '-')
+        t_clean = re.sub(r'\s*秋季$', '秋', t_clean)
+        t_clean = re.sub(r'\s*春季$', '春', t_clean)
+        t_clean = re.sub(r'\s+', '', t_clean)
+        year_dir = safe_segment(t_clean, fallback='未分学期', max_len=20)
+        cc = (course_code or 'C00').upper()
+        if cc != 'C00' and courses_map and cc in courses_map:
+            cname = str(courses_map[cc].get('name') or '').split('（')[0].strip()[:10]
+            src_tag = f'{cc}{cname}'
+        elif origin_type:
+            src_tag = safe_segment(origin_type, fallback='', max_len=10)
+        else:
+            src_tag = POOLS[pool]['label'][:6]
+        t_part = safe_segment(str(title or '').strip('《》 '), fallback='未命名作品', max_len=32)
+        d_part = safe_segment(str(director or '').split('、')[0].strip(), fallback='', max_len=12)
+        core = f'{src_tag}-《{t_part}》' + (f'_{d_part}' if d_part else '')
+        work_dir = f'【{work_id}】{core}'[:72]
         return Path('archive') / pool_dir / year_dir / work_dir
 
     @app.post('/api/works')
@@ -1642,7 +1917,11 @@ def create(settings):
             work_id = 'YK-' + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y%m%d') + '-' + token(3).upper()
             meta = parse_work_metadata(p, courses_map, filename_markers=u_info.get('markers'), media=None)
 
-            folder_rel = build_archive_folder(meta['pool'], meta['term_or_year'], work_id, meta['data']['title'])
+            folder_rel = build_archive_folder(
+                meta['pool'], meta['term_or_year'], work_id, meta['data']['title'],
+                course_code=meta['course'], origin_type=meta['data'].get('origin_type', ''),
+                director=meta['data'].get('director', ''), courses_map=courses_map,
+            )
             folder_abs = safe_resolve_under(store, folder_rel)
             folder_abs.mkdir(parents=True, exist_ok=True)
             poster_abs = folder_abs / 'poster.jpg'
@@ -1698,12 +1977,29 @@ def create(settings):
                     'created': now_s,
                 })
 
+            # 敏感隐私（PII）防火墙检查：扫描作品简介与文本类附件，命中高危隐私自动切为内部归档受控
+            pii_texts = [meta['data'].get('note', ''), meta['data'].get('reuse_note', '')]
+            subtitle_cues_new = []
+            for ar in att_records:
+                afp = safe_resolve_under(store, ar['rel_path'])
+                pii_texts.append(_extract_attachment_text_for_pii(afp, ar['ext']))
+                if ar['ext'] in ('srt', 'vtt', 'ass', 'ssa') and not subtitle_cues_new:
+                    try:
+                        subtitle_cues_new = parse_subtitle_cues(afp.read_bytes())
+                    except Exception:
+                        subtitle_cues_new = []
+            pii_check = scan_text_for_pii('\n'.join(pii_texts), main_name, meta['data'].get('title', ''))
+            pii_auto_locked = False
+            if pii_check['has_pii']:
+                meta['access_level'] = '仅内部归档留存（目录隐藏）'
+                pii_auto_locked = True
+
             with tx() as con:
                 con.execute('UPDATE uploads SET hash=?,used_work=? WHERE id=?', (sha, work_id, upload_id))
                 if poster_upload:
                     con.execute('UPDATE uploads SET used_work=? WHERE id=?', (work_id, poster_upload))
                 con.execute(
-                    'INSERT INTO works VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO works(id,owner,owner_name,pool,kind,ai_level,course,term_or_year,access_level,visibility_state,folder_rel,main_rel,poster_rel,data,sha256,bytes,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     (
                         work_id,
                         g.uid,
@@ -1731,7 +2027,16 @@ def create(settings):
                         'INSERT INTO attachments VALUES(?,?,?,?,?,?,?,?,?)',
                         (ar['id'], ar['work_id'], ar['kind'], ar['filename'], ar['ext'], ar['rel_path'], ar['bytes'], ar['sha256'], ar['created']),
                     )
+                for idx_c, (s_ms, e_ms, txt_c) in enumerate(subtitle_cues_new):
+                    con.execute(
+                        'INSERT OR REPLACE INTO transcript_segments(work_id, seg_idx, start_ms, end_ms, text) VALUES(?,?,?,?,?)',
+                        (work_id, idx_c, s_ms, e_ms, txt_c),
+                    )
                 log_event(con, work_id, '教师上传入库', f'{POOLS[meta["pool"]]["label"]} · {meta["kind"]} · {meta["ai_level"]}')
+                if pii_auto_locked:
+                    log_event(con, work_id, '隐私防火墙自动受控保护', pii_check['summary'])
+                if meta.get('college_code') and meta['college_code'] != 'SIMA':
+                    con.execute('UPDATE works SET college_code=? WHERE id=?', (meta['college_code'], work_id))
                 work_row = one('SELECT * FROM works WHERE id=?', work_id)
                 write_sidecar(work_row, meta['data'], att_records)
 
@@ -1740,7 +2045,7 @@ def create(settings):
         if media_info.get('type') == '视频':
             enqueue_governance(work_id)
         maybe_backup_sqlite()
-        return jsonify(id=work_id, repeat=False)
+        return jsonify(id=work_id, repeat=False, pii_locked=pii_auto_locked, pii_summary=pii_check.get('summary', ''))
 
     @app.get('/api/works')
     def list_works():
@@ -1766,16 +2071,37 @@ def create(settings):
             wid_k = ad.pop('work_id')
             atts_by_work[wid_k].append(ad)
 
+        # 语音字幕台词检索：支持搜台词关键词直接返回命中秒数胶囊
+        ts_counts = {r['work_id']: r['n'] for r in all_rows('SELECT work_id, count(*) AS n FROM transcript_segments GROUP BY work_id')}
+        ts_hits_by_work = defaultdict(list)
+        if q:
+            q_terms = [w.strip() for w in q.split() if w.strip()]
+            if q_terms:
+                w_clauses = ' AND '.join('text LIKE ?' for _ in q_terms)
+                w_params = [f'%{t}%' for t in q_terms]
+                for sr in all_rows(
+                    f'SELECT work_id, start_ms, end_ms, text FROM transcript_segments WHERE {w_clauses} ORDER BY start_ms ASC LIMIT 300',
+                    *w_params,
+                ):
+                    if len(ts_hits_by_work[sr['work_id']]) < 4:
+                        ts_hits_by_work[sr['work_id']].append({
+                            'start_ms': sr['start_ms'],
+                            'end_ms': sr['end_ms'],
+                            'text': sr['text'],
+                        })
+
         items = []
         tag_counts = defaultdict(int)
         tp_counts = defaultdict(int)
         course_set = set()
-        stats = {'total': 0, 'original': 0, 'classic': 0, 'ai_works': 0, 'student': 0, 'teacher': 0}
+        stats = {'total': 0, 'original': 0, 'classic': 0, 'ai_works': 0, 'student': 0, 'teacher': 0, 'teaching_case': 0, 'teaching_case_original': 0, 'teaching_case_ref': 0}
 
         for r in rows:
-            if getattr(g, 'is_external', False) and r['pool'] == 'classic' and external_classic_policy == 'hide':
+            if getattr(g, 'is_external', False) and _row_is_ext_ref(r) and external_classic_policy == 'hide':
                 continue
             item = hydrate_work(r, courses_map, include_log=(scope == 'manage'), preloaded_atts=atts_by_work.get(r['id'], []))
+            item['subtitle_count'] = ts_counts.get(r['id'], 0)
+            item['transcript_hits'] = ts_hits_by_work.get(r['id'], [])
             course_set.add(item['course'])
             stats['total'] += 1
             if item['is_original']:
@@ -1786,12 +2112,20 @@ def create(settings):
                 stats['student'] += 1
             elif item['pool'] == 'teacher':
                 stats['teacher'] += 1
+            elif item['pool'] == 'teaching_case':
+                stats['teaching_case'] += 1
+                if item['is_original']:
+                    stats['teaching_case_original'] += 1
+                else:
+                    stats['teaching_case_ref'] += 1
             if item['ai_level'] in AI_ACTIVE_LEVELS:
                 stats['ai_works'] += 1
 
             if not channel_match(item, channel):
                 continue
-            if q and not matches(item, q):
+            if q and not (matches(item, q) or bool(item['transcript_hits'])):
+                continue
+            if request.args.get('college') and request.args.get('college').upper() != item.get('college_code', 'SIMA'):
                 continue
             if request.args.get('pool') and request.args.get('pool') != item['pool']:
                 continue
@@ -1799,7 +2133,8 @@ def create(settings):
                 continue
             if request.args.get('ai_level') and request.args.get('ai_level') != item['ai_level']:
                 continue
-            if request.args.get('course') and request.args.get('course') != item['course']:
+            req_course = request.args.get('course')
+            if req_course and req_course != item['course'] and req_course not in (item.get('reuse_courses') or []):
                 continue
             curr = request.args.get('curriculum', '').strip()
             if curr:
@@ -1841,7 +2176,164 @@ def create(settings):
     def get_work(work_id):
         row = one('SELECT * FROM works WHERE id=?', work_id)
         require(row is not None and can_view_work(row, g.user), '记录不存在或无权查看', 404)
-        return jsonify(hydrate_work(row, get_courses(), include_log=True))
+        out = hydrate_work(row, get_courses(), include_log=True)
+        out['transcript'] = [
+            {
+                'seg_idx': r['seg_idx'],
+                'start_ms': r['start_ms'],
+                'end_ms': r['end_ms'],
+                'text': r['text'],
+                'source': r['source'] or 'asr',
+                'human_verified': bool(r['human_verified']),
+            }
+            for r in all_rows(
+                'SELECT seg_idx, start_ms, end_ms, text, source, human_verified FROM transcript_segments WHERE work_id=? ORDER BY seg_idx ASC LIMIT 800',
+                work_id,
+            )
+        ]
+        return jsonify(out)
+
+    @app.patch('/api/works/<work_id>/transcript')
+    def save_work_transcript(work_id):
+        """行内人工精校字幕台词：保存后锁定 human_verified=1（后台重扫绝不覆盖）并实时重写磁盘 .vtt 字幕轨。"""
+        p = body_obj()
+        edits = p.get('edits')
+        require(isinstance(edits, list) and len(edits) > 0 and len(edits) <= 100, 'edits 必须为 1–100 条数组', 400)
+
+        def _fmt_vtt_ts_local(ms):
+            ms = max(0, int(ms))
+            hh = ms // 3600000
+            rem = ms % 3600000
+            mm = rem // 60000
+            rem %= 60000
+            ss = rem // 1000
+            msec = rem % 1000
+            return f'{hh:02d}:{mm:02d}:{ss:02d}.{msec:03d}'
+
+        with reserve_wait('work/' + work_id, timeout=15.0):
+            row = one('SELECT * FROM works WHERE id=?', work_id)
+            require(row is not None, '记录不存在', 404)
+            is_staff = g.user['role'] in ('admin', 'campus_admin', 'inspector')
+            require(is_staff or row['owner'] == g.uid, '无权编辑该作品字幕台词', 403)
+            now_s = stamp()
+            with tx() as con:
+                for ed in edits:
+                    require(isinstance(ed, dict) and 'seg_idx' in ed, '每条编辑需包含 seg_idx', 400)
+                    seg_idx = int(ed['seg_idx'])
+                    if ed.get('delete'):
+                        con.execute('DELETE FROM transcript_segments WHERE work_id=? AND seg_idx=?', (work_id, seg_idx))
+                        continue
+                    new_txt = re.sub(r'\s+', ' ', str(ed.get('text') or '').strip())[:240]
+                    require(bool(new_txt), '台词内容不能为空（如需移除请使用删除）', 400)
+                    pii = scan_text_for_pii(new_txt)
+                    require(not pii.get('has_pii'), f"台词中检测到敏感隐私（{pii.get('summary', '身份证/手机号')}），请脱敏后再保存", 400)
+                    cur = con.execute(
+                        'SELECT 1 FROM transcript_segments WHERE work_id=? AND seg_idx=?', (work_id, seg_idx)
+                    ).fetchone()
+                    require(cur is not None, f'台词行 {seg_idx} 不存在', 404)
+                    con.execute(
+                        "UPDATE transcript_segments SET text=?, source='human', human_verified=1 WHERE work_id=? AND seg_idx=?",
+                        (new_txt, work_id, seg_idx),
+                    )
+                segs = con.execute(
+                    'SELECT seg_idx, start_ms, end_ms, text, source, human_verified FROM transcript_segments WHERE work_id=? ORDER BY seg_idx ASC',
+                    (work_id,),
+                ).fetchall()
+                vtt_lines = ['WEBVTT', '']
+                for s in segs:
+                    vtt_lines.append(f"{_fmt_vtt_ts_local(s['start_ms'])} --> {_fmt_vtt_ts_local(max(s['end_ms'], s['start_ms'] + 300))}")
+                    vtt_lines.append(s['text'])
+                    vtt_lines.append('')
+                vtt_bytes = ('\n'.join(vtt_lines) + '\n').encode('utf-8')
+                vtt_sha = hashlib.sha256(vtt_bytes).hexdigest()
+
+                folder_abs = (VAULT / row['folder_rel']).resolve()
+                att_dir = folder_abs / 'attachments'
+                att_dir.mkdir(parents=True, exist_ok=True)
+                existing_att = con.execute(
+                    "SELECT id, rel_path FROM attachments WHERE work_id=? AND ext='vtt' ORDER BY created DESC LIMIT 1",
+                    (work_id,),
+                ).fetchone()
+                if existing_att:
+                    vtt_rel = existing_att['rel_path']
+                    vtt_abs = (VAULT / vtt_rel).resolve()
+                    vtt_abs.parent.mkdir(parents=True, exist_ok=True)
+                    vtt_abs.write_bytes(vtt_bytes)
+                    con.execute(
+                        'UPDATE attachments SET bytes=?, sha256=?, created=? WHERE id=?',
+                        (len(vtt_bytes), vtt_sha, now_s, existing_att['id']),
+                    )
+                else:
+                    vtt_name = '99_AI自动语音字幕_zh.vtt'
+                    vtt_abs = att_dir / vtt_name
+                    vtt_abs.write_bytes(vtt_bytes)
+                    vtt_rel = (Path(row['folder_rel']) / 'attachments' / vtt_name).as_posix()
+                    d_obj = json.loads(row['data'] or '{}')
+                    con.execute(
+                        'INSERT INTO attachments VALUES(?,?,?,?,?,?,?,?,?)',
+                        (secrets.token_hex(6), work_id, '字幕', f"《{d_obj.get('title', work_id)}》_人工精校字幕.vtt", 'vtt', vtt_rel, len(vtt_bytes), vtt_sha, now_s),
+                    )
+                con.execute('UPDATE works SET updated=? WHERE id=?', (now_s, work_id))
+            updated_row = one('SELECT * FROM works WHERE id=?', work_id)
+            if updated_row:
+                atts = [dict(a) for a in all_rows('SELECT id,kind,filename,bytes,sha256 FROM attachments WHERE work_id=?', work_id)]
+                write_sidecar(updated_row, json.loads(updated_row['data'] or '{}'), atts)
+            transcript_out = [
+                {
+                    'seg_idx': r['seg_idx'], 'start_ms': r['start_ms'], 'end_ms': r['end_ms'],
+                    'text': r['text'], 'source': r['source'] or 'asr', 'human_verified': bool(r['human_verified']),
+                }
+                for r in all_rows(
+                    'SELECT seg_idx, start_ms, end_ms, text, source, human_verified FROM transcript_segments WHERE work_id=? ORDER BY seg_idx ASC LIMIT 800',
+                    work_id,
+                )
+            ]
+            return jsonify(ok=True, updated=now_s, transcript=transcript_out)
+
+    @app.post('/api/works/<work_id>/clips')
+    def save_work_clips(work_id):
+        """保存作品详情页的课堂拉片时间点书签（支持日常点击跳转及一键导入 F 路教研沙盒）。"""
+        p = body_obj()
+        raw_clips = p.get('clips')
+        require(isinstance(raw_clips, list), 'clips 必须为数组', 400)
+        with reserve_wait('work/' + work_id, timeout=15.0):
+            row = one('SELECT * FROM works WHERE id=?', work_id)
+            require(row is not None, '记录不存在', 404)
+            is_staff = g.user['role'] in ('admin', 'campus_admin', 'inspector')
+            require(is_staff or row['owner'] == g.uid, '无权编辑该作品拉片书签', 403)
+            d = json.loads(row['data'])
+            dur_sec = float((d.get('media') or {}).get('seconds') or 0)
+            dur_ms = int(round(dur_sec * 1000)) if dur_sec > 0 else 0
+            clean_clips = []
+            for idx, item in enumerate(raw_clips[:24], 1):
+                require(isinstance(item, dict), '单条书签格式无效', 400)
+                try:
+                    s_ms = int(item.get('start_ms'))
+                    e_ms = int(item.get('end_ms'))
+                except (TypeError, ValueError):
+                    abort(400, description='书签起止毫秒必须为整数')
+                require(0 <= s_ms < e_ms, '书签起始时间必须小于结束时间', 400)
+                if dur_ms > 0:
+                    require(e_ms <= dur_ms + 500, '书签结束时间超出媒体总时长', 400)
+                lbl = str(item.get('label') or '').strip()[:80]
+                require(bool(lbl), '书签说明不可为空', 400)
+                clean_clips.append({
+                    'clip_id': str(item.get('clip_id') or f'CL{idx:02d}')[:24],
+                    'start_ms': s_ms,
+                    'end_ms': e_ms,
+                    'label': lbl,
+                    'teaching_point': str(item.get('teaching_point') or '')[:40],
+                    'track': item.get('track') if item.get('track') in ('picture', 'sound', 'subtitle') else 'picture',
+                })
+            clean_clips.sort(key=lambda c_x: (c_x['start_ms'], c_x['end_ms']))
+            d['clips'] = clean_clips
+            with tx() as con:
+                con.execute('UPDATE works SET data=?,updated=? WHERE id=?', (encode(d), stamp(), work_id))
+                log_event(con, work_id, '更新拉片时间点书签', f'共 {len(clean_clips)} 条')
+                fresh = one('SELECT * FROM works WHERE id=?', work_id)
+                atts = [dict(a) for a in all_rows('SELECT * FROM attachments WHERE work_id=?', work_id)]
+                write_sidecar(fresh, d, atts)
+        return jsonify(ok=True, clips=clean_clips)
 
     @app.post('/api/works/<work_id>/transcode')
     def trigger_work_transcode(work_id):
@@ -1882,6 +2374,7 @@ def create(settings):
 
             courses_map = get_courses()
             old_data = json.loads(row['data'])
+            crew_touched = any(k in p for k in ('team_members', 'team_name', 'director', 'screenwriter'))
             merged_payload = {
                 'pool': p.get('pool', row['pool']),
                 'title': p.get('title', old_data.get('title', '')),
@@ -1892,10 +2385,15 @@ def create(settings):
                 'term_or_year': p.get('term_or_year', row['term_or_year']),
                 'access_level': p.get('access_level', row['access_level']),
                 'origin_type': p.get('origin_type', old_data.get('origin_type', '')),
-                'director': p.get('director', old_data.get('director', '')),
-                'screenwriter': p.get('screenwriter', old_data.get('screenwriter', '')),
-                'creators': p.get('creators', old_data.get('creators', '')),
+                'director': p.get('director', '' if 'team_members' in p else old_data.get('director', '')),
+                'screenwriter': p.get('screenwriter', '' if 'team_members' in p else old_data.get('screenwriter', '')),
+                'team_name': p.get('team_name', old_data.get('team_name', '')),
+                'team_members': p.get('team_members', old_data.get('team_members', [])),
+                'creators': p.get('creators', '' if crew_touched else old_data.get('creators', '')),
                 'instructor': p.get('instructor', old_data.get('instructor', '')),
+                'reuse_courses': p.get('reuse_courses', old_data.get('reuse_courses', [])),
+                'series_code': p.get('series_code', old_data.get('series_code', '')),
+                'clips': p.get('clips', old_data.get('clips', [])),
                 'rights': p.get('rights', old_data.get('rights', {})),
                 'batch_id': old_data.get('batch_id', ''),
                 'governance_state': 'manual',
@@ -2029,17 +2527,35 @@ def create(settings):
             arel = (Path(row['folder_rel']) / 'attachments' / aname).as_posix()
             move_or_link(asrc, att_dir / aname)
             now_s = stamp()
+            att_txt = _extract_attachment_text_for_pii(att_dir / aname, au['ext'])
+            pii_att = scan_text_for_pii(att_txt, au['filename'])
+            new_cues = []
+            if au['ext'] in ('srt', 'vtt', 'ass', 'ssa'):
+                try:
+                    new_cues = parse_subtitle_cues((att_dir / aname).read_bytes())
+                except Exception:
+                    new_cues = []
             with tx() as con:
                 con.execute('UPDATE uploads SET hash=?,used_work=? WHERE id=?', (asha, work_id, upload_id))
                 con.execute(
                     'INSERT INTO attachments VALUES(?,?,?,?,?,?,?,?,?)',
                     (aid, work_id, ATTACHMENT_FORMATS.get(au['ext'], '附件'), au['filename'], au['ext'], arel, au['size'], asha, now_s),
                 )
+                if new_cues:
+                    con.execute('DELETE FROM transcript_segments WHERE work_id=?', (work_id,))
+                    for idx_c, (s_ms, e_ms, txt_c) in enumerate(new_cues):
+                        con.execute(
+                            'INSERT INTO transcript_segments(work_id, seg_idx, start_ms, end_ms, text) VALUES(?,?,?,?,?)',
+                            (work_id, idx_c, s_ms, e_ms, txt_c),
+                        )
+                if pii_att['has_pii']:
+                    con.execute("UPDATE works SET access_level='仅内部归档留存（目录隐藏）', updated=? WHERE id=?", (now_s, work_id))
+                    log_event(con, work_id, '隐私防火墙自动受控保护', pii_att['summary'])
                 log_event(con, work_id, '补充附件', au['filename'])
                 fresh = one('SELECT * FROM works WHERE id=?', work_id)
                 atts = [dict(a) for a in all_rows('SELECT * FROM attachments WHERE work_id=?', work_id)]
                 write_sidecar(fresh, json.loads(fresh['data']), atts)
-        return jsonify(ok=True, id=aid)
+        return jsonify(ok=True, id=aid, pii_locked=pii_att['has_pii'], subtitle_segments=len(new_cues))
 
     # ---------- 流媒体拉片播放（HTTP Range 206）、封面、字幕与受控下载 ----------
     @app.get('/api/media/<work_id>/poster')
@@ -2164,7 +2680,12 @@ def create(settings):
         require(can_download_main(row, g.user), '该条目仅限院内在线播放，未开放原片下载', 403)
         fpath = safe_resolve_under(store, row['main_rel'])
         require(fpath.is_file(), '原片文件缺失', 404)
-        dl_name = fpath.name
+        d = json.loads(row['data'] or '{}')
+        t_short = re.sub(r'\s+', '', str(row['term_or_year'] or '').replace('—', '-').replace('秋季', '秋').replace('春季', '春')) or '归档'
+        c_tag = row['course'] if row['course'] and row['course'] != 'C00' else (d.get('origin_type') or '作品')
+        dir_one = (d.get('director') or '').split('、')[0].strip()
+        clean_t = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', '_', str(d.get('title') or fpath.stem)).strip('._ ')
+        dl_name = f"【{t_short}】{c_tag}-《{clean_t}》{'_' + dir_one if dir_one else ''}{fpath.suffix.lower()}"
         resp = send_file(fpath, as_attachment=True, download_name=dl_name)
         resp.headers['Content-Disposition'] = f"attachment; filename*=UTF-8''{quote(dl_name)}"
         return resp
@@ -2254,7 +2775,11 @@ def create(settings):
             markers = [k for k, v in suggest('C00', '', '', src_path.name)['evidence'].items() if '文件名' in v]
             meta = parse_work_metadata(p, courses_map, filename_markers=markers, media=None)
             work_id = 'YK-' + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y%m%d') + '-' + token(3).upper()
-            folder_rel = build_archive_folder(meta['pool'], meta['term_or_year'], work_id, meta['data']['title'])
+            folder_rel = build_archive_folder(
+                meta['pool'], meta['term_or_year'], work_id, meta['data']['title'],
+                course_code=meta['course'], origin_type=meta['data'].get('origin_type', ''),
+                director=meta['data'].get('director', ''), courses_map=courses_map,
+            )
             folder_abs = safe_resolve_under(store, folder_rel)
             folder_abs.mkdir(parents=True, exist_ok=True)
             poster_abs = folder_abs / 'poster.jpg'
@@ -2274,7 +2799,7 @@ def create(settings):
             now_s = stamp()
             with tx() as con:
                 con.execute(
-                    'INSERT INTO works VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO works(id,owner,owner_name,pool,kind,ai_level,course,term_or_year,access_level,visibility_state,folder_rel,main_rel,poster_rel,data,sha256,bytes,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     (
                         work_id,
                         g.uid,
@@ -2372,7 +2897,11 @@ def create(settings):
                         'instructor': ext_c.get('instructor') or g.user['display_name'],
                         'governance_state': 'auto_filled',
                     }, courses_map, filename_markers=[])
-                    folder_rel = build_archive_folder(meta['pool'], meta['term_or_year'], work_id, meta['data']['title'])
+                    folder_rel = build_archive_folder(
+                meta['pool'], meta['term_or_year'], work_id, meta['data']['title'],
+                course_code=meta['course'], origin_type=meta['data'].get('origin_type', ''),
+                director=meta['data'].get('director', ''), courses_map=courses_map,
+            )
                     folder_abs = safe_resolve_under(store, folder_rel)
                     folder_abs.mkdir(parents=True, exist_ok=True)
                     poster_abs = folder_abs / 'poster.jpg'
@@ -2393,7 +2922,7 @@ def create(settings):
                     now_s = stamp()
                     with tx() as con:
                         con.execute(
-                            'INSERT INTO works VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                            'INSERT INTO works(id,owner,owner_name,pool,kind,ai_level,course,term_or_year,access_level,visibility_state,folder_rel,main_rel,poster_rel,data,sha256,bytes,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                             (
                                 work_id, g.uid, g.user['display_name'], meta['pool'], meta['kind'],
                                 meta['ai_level'], meta['course'], meta['term_or_year'], meta['access_level'],
@@ -2411,6 +2940,63 @@ def create(settings):
                     skipped.append({'rel_path': rel_p, 'reason': str(exc)[:80]})
         maybe_backup_sqlite()
         return jsonify(ok=True, imported=imported, skipped=skipped)
+
+    @app.get('/api/admin/asr')
+    def admin_list_asr():
+        require(g.user['role'] in ('admin', 'inspector'), '仅管理员或巡检人可查看语音转字幕队列', 403)
+        seg_counts = {r['work_id']: r['n'] for r in all_rows('SELECT work_id, count(*) AS n FROM transcript_segments GROUP BY work_id')}
+        jobs = {r['work_id']: dict(r) for r in all_rows('SELECT * FROM asr_jobs')}
+        out = []
+        for r in all_rows('SELECT id, pool, course, data FROM works ORDER BY created DESC'):
+            d = json.loads(r['data'] or '{}')
+            m = d.get('media') or {}
+            if m.get('type') not in ('视频', '声音'):
+                continue
+            j = jobs.get(r['id']) or {}
+            sc = seg_counts.get(r['id'], 0)
+            out.append({
+                'work_id': r['id'],
+                'title': d.get('title', r['id']),
+                'seconds': m.get('seconds') or 0,
+                'segments_count': sc,
+                'status': j.get('status') or ('done' if sc > 0 else 'pending'),
+                'elapsed_sec': j.get('elapsed_sec') or 0,
+                'error': j.get('error') or '',
+                'updated': j.get('updated') or '',
+            })
+        return jsonify(ok=True, items=out)
+
+    @app.post('/api/admin/asr/queue')
+    def admin_queue_asr():
+        p = request.get_json(silent=True) or {}
+        wid = str(p.get('work_id') or '').strip()
+        is_staff = g.user['role'] in ('admin', 'campus_admin', 'inspector')
+        queued = []
+        now_s = stamp()
+        with tx() as con:
+            if wid:
+                wrow = one('SELECT owner FROM works WHERE id=?', wid)
+                require(wrow is not None, '作品不存在', 404)
+                require(is_staff or wrow['owner'] == g.uid, '仅管理员、巡检人或作品上传者可触发字幕双模态校准', 403)
+                con.execute(
+                    "INSERT OR REPLACE INTO asr_jobs(work_id,status,model,segments_count,elapsed_sec,error,updated) VALUES(?,?,?,?,?,?,?)",
+                    (wid, 'queued', 'multimodal-turbo-ocr-3b', 0, 0.0, '', now_s),
+                )
+                queued.append(wid)
+            else:
+                require(is_staff, '仅管理员或巡检人可批量提交语音转字幕任务', 403)
+                done_ids = {r['work_id'] for r in all_rows('SELECT DISTINCT work_id FROM transcript_segments')}
+                for r in all_rows('SELECT id, data FROM works ORDER BY bytes ASC'):
+                    if r['id'] in done_ids:
+                        continue
+                    m = (json.loads(r['data'] or '{}')).get('media') or {}
+                    if m.get('type') in ('视频', '声音'):
+                        con.execute(
+                            "INSERT OR REPLACE INTO asr_jobs(work_id,status,model,segments_count,elapsed_sec,error,updated) VALUES(?,?,?,?,?,?,?)",
+                            (r['id'], 'queued', 'multimodal-turbo-ocr-3b', 0, 0.0, '', now_s),
+                        )
+                        queued.append(r['id'])
+        return jsonify(ok=True, queued=queued)
 
     @app.get('/api/admin/governance')
     def admin_list_governance():
@@ -2619,7 +3205,11 @@ def create(settings):
                 'batch_id': batch_id,
             }, courses_map)
             meta['data']['media'] = {'type': '视频', 'format': 'CATALOG', 'seconds': round(dur_min * 60.0, 2), 'orientation': r.get('orientation') or '横屏', 'needs_proxy': False, 'proxy_state': 'none'}
-            folder_rel = build_archive_folder(meta['pool'], meta['term_or_year'], work_id, meta['data']['title'])
+            folder_rel = build_archive_folder(
+                meta['pool'], meta['term_or_year'], work_id, meta['data']['title'],
+                course_code=meta['course'], origin_type=meta['data'].get('origin_type', ''),
+                director=meta['data'].get('director', ''), courses_map=courses_map,
+            )
             folder_abs = safe_resolve_under(store, folder_rel)
             folder_abs.mkdir(parents=True, exist_ok=True)
             stub_name = f'{work_id}_catalog_record.json'
@@ -2630,7 +3220,7 @@ def create(settings):
             main_rel = (folder_rel / stub_name).as_posix()
             with tx() as con:
                 con.execute(
-                    'INSERT INTO works VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO works(id,owner,owner_name,pool,kind,ai_level,course,term_or_year,access_level,visibility_state,folder_rel,main_rel,poster_rel,data,sha256,bytes,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     (
                         work_id, g.uid, g.user['display_name'], meta['pool'], meta['kind'],
                         meta['ai_level'], meta['course'], meta['term_or_year'], meta['access_level'],
@@ -2869,7 +3459,7 @@ def create(settings):
             move_or_link(trash_abs, dest_abs)
             with tx() as con:
                 con.execute(
-                    'INSERT INTO works VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO works(id,owner,owner_name,pool,kind,ai_level,course,term_or_year,access_level,visibility_state,folder_rel,main_rel,poster_rel,data,sha256,bytes,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                     (
                         w['id'], w['owner'], w['owner_name'], w['pool'], w['kind'], w['ai_level'],
                         w['course'], w['term_or_year'], w['access_level'], w['visibility_state'],
@@ -3008,6 +3598,14 @@ def create(settings):
             headers={'Content-Disposition': f"attachment; filename*=UTF-8''{quote(fname)}"},
         )
 
+    if str(settings.get('enable_research_lab', '1')) != '0':
+        def _lab_get_work(wid):
+            r = one('SELECT * FROM works WHERE id=?', wid)
+            if not r:
+                return None, None
+            return r, hydrate_work(r, get_courses())
+        app.register_blueprint(create_montage_lab_blueprint(dbfile.parent, _lab_get_work, can_view_work))
+
     return app
 
 
@@ -3022,7 +3620,7 @@ def configured():
         'state': os.environ.get('STATE_DIR', '/state'),
         'vault': os.environ.get('VAULT_DIR', '/vault'),
         'limit': int(os.environ.get('FILE_MB', '512' if mode == 'demo' else '24576')),
-        'quota': int(os.environ.get('QUOTA_MB', '4096' if mode == 'demo' else '1048576')),
+        'quota': int(os.environ.get('QUOTA_MB', '4096' if mode == 'demo' else '10485760')),
         'qnap_auth_url': os.environ.get('QNAP_AUTH_URL', ''),
         'qnap_verify_tls': os.environ.get('QNAP_VERIFY_TLS', '0'),
         'admin_users': os.environ.get('ADMIN_USERS', ''),
